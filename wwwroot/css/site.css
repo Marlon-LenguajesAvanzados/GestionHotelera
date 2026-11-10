@@ -256,3 +256,13 @@ h1, h2, h3, h4, h5, h6,
     border: 1px solid var(--colibri-dorado);
     font-weight: 500;
 }
+.form-check-input:checked {
+    background-color: var(--colibri-verde);
+    border-color: var(--colibri-verde);
+}
+
+.form-control:focus,
+.form-check-input:focus {
+    border-color: var(--colibri-dorado);
+    box-shadow: 0 0 0 0.2rem rgba(201, 162, 39, 0.25);
+}
