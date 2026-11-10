@@ -212,3 +212,31 @@ h1, h2, h3, h4, h5, h6,
         animation: none;
     }
 }
+.navbar-colibri .dropdown-menu {
+    border: none;
+    border-top: 3px solid var(--colibri-dorado);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+}
+
+.navbar-colibri .dropdown-item:hover {
+    background-color: var(--colibri-crema);
+    color: var(--colibri-verde);
+}
+
+.navbar-colibri .dropdown-item:active {
+    background-color: var(--colibri-verde);
+    color: #ffffff;
+}
+
+.tarjeta-acceso {
+    border: none;
+    border-left: 4px solid var(--colibri-dorado);
+    color: var(--colibri-verde-oscuro);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .tarjeta-acceso:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+        color: var(--colibri-verde);
+    }
