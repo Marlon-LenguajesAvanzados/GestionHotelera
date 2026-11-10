@@ -266,3 +266,10 @@ h1, h2, h3, h4, h5, h6,
     border-color: var(--colibri-dorado);
     box-shadow: 0 0 0 0.2rem rgba(201, 162, 39, 0.25);
 }
+.fila-inactiva td {
+    opacity: 0.55;
+}
+
+    .fila-inactiva td:last-child {
+        opacity: 1;
+    }
