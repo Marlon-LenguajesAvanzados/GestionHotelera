@@ -115,6 +115,17 @@ namespace GestionHotelera.Migrations
                         .IsUnique();
 
                     b.ToTable("Usuario", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            IdUsuario = 1,
+                            Activo = true,
+                            ContrasenaHash = "PBKDF2$100000$dtKXFaheklvnvP1dBgLsdw==$8cNuQD/N1OJVQDZ/obJ/O76xY7g3ykVaDd8UTwVmFy0=",
+                            FechaCreacion = new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            NombreCompleto = "Administrador del Sistema",
+                            NombreUsuario = "admin"
+                        });
                 });
 
             modelBuilder.Entity("GestionHotelera.Models.UsuarioRol", b =>
@@ -130,6 +141,13 @@ namespace GestionHotelera.Migrations
                     b.HasIndex("IdRol");
 
                     b.ToTable("UsuarioRol", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            IdUsuario = 1,
+                            IdRol = 1
+                        });
                 });
 
             modelBuilder.Entity("GestionHotelera.Models.UsuarioRol", b =>
