@@ -1,8 +1,8 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Inicio";
 }
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="text-center mt-4">
+    <h1 class="display-5">Hotel <span class="text-dorado">Colibrí Dorado</span></h1>
+    <p class="lead">Bienvenido, @User.FindFirst("NombreCompleto")?.Value</p>
+    <p class="text-muted">Sistema de Gestión Hotelera</p>
 </div>
