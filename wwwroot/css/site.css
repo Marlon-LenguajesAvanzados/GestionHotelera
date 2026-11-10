@@ -240,3 +240,19 @@ h1, h2, h3, h4, h5, h6,
         box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
         color: var(--colibri-verde);
     }
+.tabla-colibri {
+    --bs-table-bg: var(--colibri-verde);
+    --bs-table-color: #ffffff;
+}
+
+    .tabla-colibri th {
+        font-weight: 500;
+        border-bottom: none;
+    }
+
+.badge-rol {
+    background-color: rgba(201, 162, 39, 0.15);
+    color: var(--colibri-verde-oscuro);
+    border: 1px solid var(--colibri-dorado);
+    font-weight: 500;
+}
