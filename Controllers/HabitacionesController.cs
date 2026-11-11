@@ -66,6 +66,42 @@ namespace GestionHotelera.Controllers
             return View(modelo);
         }
 
+        public async Task<IActionResult> Mapa()
+        {
+            var habitaciones = await _context.Habitaciones
+                .AsNoTracking()
+                .Include(h => h.TipoHabitacion)
+                .Where(h => h.Activo)
+                .OrderByDescending(h => h.Piso)
+                .ThenBy(h => h.Numero)
+                .ToListAsync();
+
+            return View(habitaciones);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MarcarDisponible(int id)
+        {
+            var habitacion = await _context.Habitaciones.FindAsync(id);
+
+            if (habitacion == null)
+                return NotFound();
+
+            if (habitacion.Estado != EstadosHabitacion.Limpieza && habitacion.Estado != EstadosHabitacion.Mantenimiento)
+            {
+                TempData["Error"] = $"La habitación {habitacion.Numero} no está en limpieza ni en mantenimiento.";
+                return RedirectToAction(nameof(Mapa));
+            }
+
+            habitacion.Estado = EstadosHabitacion.Disponible;
+            habitacion.Observaciones = null;
+            await _context.SaveChangesAsync();
+
+            TempData["Mensaje"] = $"Habitación {habitacion.Numero} marcada como disponible.";
+            return RedirectToAction(nameof(Mapa));
+        }
+
         [HttpGet]
         public async Task<IActionResult> Crear()
         {

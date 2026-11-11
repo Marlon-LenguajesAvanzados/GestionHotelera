@@ -8,7 +8,13 @@
         <small class="text-dorado text-uppercase">Habitaciones</small>
         <h1 class="h3 mb-0">Habitaciones</h1>
     </div>
-    <a asp-action="Crear" class="btn btn-colibri">Nueva habitación</a>
+    <div class="d-flex gap-2">
+        <div class="btn-group">
+            <a asp-action="Index" class="btn btn-vista active">Lista</a>
+            <a asp-action="Mapa" class="btn btn-vista">Mapa</a>
+        </div>
+        <a asp-action="Crear" class="btn btn-colibri">Nueva habitación</a>
+    </div>
 </div>
 
 @if (TempData["Mensaje"] != null)
