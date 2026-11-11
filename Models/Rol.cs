@@ -17,5 +17,7 @@ namespace GestionHotelera.Models
         public bool Activo { get; set; } = true;
 
         public ICollection<UsuarioRol> UsuarioRoles { get; set; } = new List<UsuarioRol>();
+
+        public ICollection<RolOpcionMenu> RolOpciones { get; set; } = new List<RolOpcionMenu>();
     }
 }

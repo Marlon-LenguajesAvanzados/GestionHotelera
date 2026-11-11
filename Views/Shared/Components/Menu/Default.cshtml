@@ -1,0 +1,13 @@
+﻿@model List<GestionHotelera.Models.OpcionMenu>
+@foreach (var grupo in Model.GroupBy(o => o.Modulo))
+{
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">@grupo.Key</a>
+        <ul class="dropdown-menu">
+            @foreach (var opcion in grupo)
+            {
+                <li><a class="dropdown-item" asp-controller="@opcion.Controlador" asp-action="@opcion.Accion">@opcion.Nombre</a></li>
+            }
+        </ul>
+    </li>
+}

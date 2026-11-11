@@ -1,0 +1,60 @@
+﻿@model GestionHotelera.Models.ViewModels.LoginViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Iniciar sesión - Hotel Colibrí Dorado</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="login-body">
+    <div class="login-fondo"></div>
+
+    <div class="container-fluid login-contenido">
+        <div class="row login-wrapper">
+            <div class="col-lg-7 d-none d-lg-flex flex-column justify-content-end p-5 login-lema">
+                <h2 class="display-5">Hotel <span class="text-dorado">Colibrí Dorado</span></h2>
+                <p class="lead mb-0">Donde la montaña y la naturaleza te dan la bienvenida.</p>
+            </div>
+
+            <div class="col-12 col-lg-5 d-flex align-items-center justify-content-center p-4">
+                <div class="w-100 p-4 login-tarjeta">
+                    <div class="logo-colibri mx-auto mb-3">CD</div>
+                    <h1 class="h4 text-center mb-1">Bienvenido</h1>
+                    <p class="text-center text-muted mb-4">Ingrese al Sistema de Gestión Hotelera</p>
+
+                    <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="NombreUsuario" class="form-label"></label>
+                            <input asp-for="NombreUsuario" class="form-control" autofocus />
+                            <span asp-validation-for="NombreUsuario" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Contrasena" class="form-label"></label>
+                            <input asp-for="Contrasena" class="form-control" />
+                            <span asp-validation-for="Contrasena" class="text-danger small"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-colibri w-100 py-2">Ingresar</button>
+                    </form>
+
+                    <p class="text-center text-muted small mt-4 mb-0">&copy; 2026 Hotel Colibrí Dorado</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+</body>
+</html>
