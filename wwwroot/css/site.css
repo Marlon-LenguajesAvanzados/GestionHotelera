@@ -372,3 +372,47 @@ h1, h2, h3, h4, h5, h6,
     font-weight: 700;
     color: var(--colibri-verde);
 }
+
+.reserva-confirmada {
+    background-color: #3a7ca5;
+    color: #ffffff;
+}
+
+.reserva-encurso {
+    background-color: #2e7d4f;
+    color: #ffffff;
+}
+
+.reserva-finalizada {
+    background-color: #6c757d;
+    color: #ffffff;
+}
+
+.reserva-cancelada {
+    background-color: #a63d40;
+    color: #ffffff;
+}
+
+.resumen-reserva {
+    position: sticky;
+    top: 1rem;
+}
+
+.dato-reserva {
+    background-color: var(--colibri-crema);
+    border-radius: 10px;
+    padding: 10px;
+}
+
+@media print {
+    header,
+    footer,
+    .no-imprimir {
+        display: none !important;
+    }
+
+    body {
+        background-color: #ffffff;
+        margin-bottom: 0;
+    }
+}

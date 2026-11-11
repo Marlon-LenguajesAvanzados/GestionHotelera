@@ -1,0 +1,134 @@
+﻿@using GestionHotelera.Helpers
+@model GestionHotelera.Models.Reserva
+@{
+    ViewData["Title"] = "Nueva reserva";
+    var habitaciones = ViewData["Habitaciones"] as List<GestionHotelera.Models.Habitacion> ?? new List<GestionHotelera.Models.Habitacion>();
+    var invariante = System.Globalization.CultureInfo.InvariantCulture;
+    var hoy = DateTime.Today.ToString("yyyy-MM-dd");
+}
+<div class="mb-4">
+    <small class="text-dorado text-uppercase">Reservas</small>
+    <h1 class="h3 mb-0">Nueva reserva</h1>
+</div>
+
+<form asp-action="Crear" method="post">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label asp-for="IdHuesped" class="form-label"></label>
+                            <select asp-for="IdHuesped" asp-items="@(ViewData["Huespedes"] as SelectList)" class="form-select">
+                                <option value="0">Seleccione un huésped</option>
+                            </select>
+                            <span asp-validation-for="IdHuesped" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-8">
+                            <label asp-for="IdHabitacion" class="form-label"></label>
+                            <select asp-for="IdHabitacion" class="form-select">
+                                <option value="0" data-tarifa="0" data-capacidad="0">Seleccione una habitación</option>
+                                @foreach (var habitacion in habitaciones)
+                                {
+                                    <option value="@habitacion.IdHabitacion"
+                                            data-tarifa="@habitacion.TipoHabitacion.TarifaNoche.ToString("0", invariante)"
+                                            data-capacidad="@habitacion.TipoHabitacion.Capacidad"
+                                            selected="@(Model.IdHabitacion == habitacion.IdHabitacion)">
+                                        @habitacion.Numero — @habitacion.TipoHabitacion.Nombre (@habitacion.TipoHabitacion.Capacidad pers.) · @FormatoHelper.Colones(habitacion.TipoHabitacion.TarifaNoche)
+                                    </option>
+                                }
+                            </select>
+                            <span asp-validation-for="IdHabitacion" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="CantidadHuespedes" class="form-label"></label>
+                            <input asp-for="CantidadHuespedes" type="number" min="1" max="10" class="form-control" />
+                            <span asp-validation-for="CantidadHuespedes" class="text-danger small"></span>
+                            <div id="avisoCapacidad" class="text-danger small"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="FechaEntrada" class="form-label"></label>
+                            <input asp-for="FechaEntrada" class="form-control" min="@hoy" />
+                            <span asp-validation-for="FechaEntrada" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="FechaSalida" class="form-label"></label>
+                            <input asp-for="FechaSalida" class="form-control" min="@hoy" />
+                            <span asp-validation-for="FechaSalida" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Observaciones" class="form-label"></label>
+                            <textarea asp-for="Observaciones" class="form-control" rows="2" placeholder="Ejemplo: llegada tarde, cama adicional, celebración de aniversario"></textarea>
+                            <span asp-validation-for="Observaciones" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm resumen-reserva borde-dorado">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Resumen</h2>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Noches</span>
+                        <span id="resumenNoches">—</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tarifa por noche</span>
+                        <span id="resumenTarifa">—</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-3">
+                        <span class="fw-semibold">Total hospedaje</span>
+                        <span id="resumenTotal" class="precio-total">—</span>
+                    </div>
+                    <p class="text-muted small mt-3 mb-0">La tarifa queda fija al confirmar la reserva.</p>
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-colibri">Confirmar reserva</button>
+                        <a asp-action="Disponibilidad" class="btn btn-outline-secondary">Volver a disponibilidad</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(function () {
+            const formato = new Intl.NumberFormat('es-CR', { style: 'currency', currency: 'CRC', maximumFractionDigits: 0 });
+
+            function actualizarResumen() {
+                const $opcion = $('#IdHabitacion option:selected');
+                const tarifa = parseFloat($opcion.data('tarifa')) || 0;
+                const capacidad = parseInt($opcion.data('capacidad')) || 0;
+                const entrada = new Date($('#FechaEntrada').val() + 'T00:00:00');
+                const salida = new Date($('#FechaSalida').val() + 'T00:00:00');
+                const noches = Math.round((salida - entrada) / 86400000);
+                const personas = parseInt($('#CantidadHuespedes').val()) || 0;
+                const nochesValidas = !isNaN(noches) && noches > 0;
+
+                $('#resumenNoches').text(nochesValidas ? noches : '—');
+                $('#resumenTarifa').text(tarifa > 0 ? formato.format(tarifa) : '—');
+                $('#resumenTotal').text(tarifa > 0 && nochesValidas ? formato.format(tarifa * noches) : '—');
+
+                const excedeCapacidad = capacidad > 0 && personas > capacidad;
+                $('#avisoCapacidad').text(excedeCapacidad
+                    ? 'Esta habitación tiene capacidad para ' + capacidad + (capacidad === 1 ? ' persona' : ' personas')
+                    : '');
+            }
+
+            $('#IdHabitacion, #FechaEntrada, #FechaSalida, #CantidadHuespedes').on('change input', actualizarResumen);
+            actualizarResumen();
+        });
+    </script>
+}
