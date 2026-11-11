@@ -16,6 +16,7 @@ namespace GestionHotelera.Models.Data
         public DbSet<RolOpcionMenu> RolOpcionesMenu { get; set; }
         public DbSet<TipoHabitacion> TiposHabitacion { get; set; }
         public DbSet<Habitacion> Habitaciones { get; set; }
+        public DbSet<Huesped> Huespedes { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -68,6 +69,10 @@ namespace GestionHotelera.Models.Data
                 .WithMany(t => t.Habitaciones)
                 .HasForeignKey(h => h.IdTipoHabitacion)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Huesped>().ToTable("Huesped", t =>
+                t.HasCheckConstraint("CK_Huesped_TipoIdentificacion", "[TipoIdentificacion] IN (N'Cédula', N'Pasaporte', N'DIMEX')"));
+            modelBuilder.Entity<Huesped>().HasIndex(h => h.Identificacion).IsUnique();
 
             modelBuilder.Entity<Rol>().HasData(
                 new Rol { IdRol = 1, Nombre = "Administrador", Descripcion = "Acceso total al sistema", Activo = true },
@@ -141,6 +146,12 @@ namespace GestionHotelera.Models.Data
                 new Habitacion { IdHabitacion = 9, Numero = "301", Piso = 3, IdTipoHabitacion = 4, Estado = EstadosHabitacion.Disponible, Activo = true },
                 new Habitacion { IdHabitacion = 10, Numero = "302", Piso = 3, IdTipoHabitacion = 4, Estado = EstadosHabitacion.Disponible, Activo = true },
                 new Habitacion { IdHabitacion = 11, Numero = "303", Piso = 3, IdTipoHabitacion = 3, Estado = EstadosHabitacion.Disponible, Activo = true }
+            );
+
+            modelBuilder.Entity<Huesped>().HasData(
+                new Huesped { IdHuesped = 1, TipoIdentificacion = TiposIdentificacion.Cedula, Identificacion = "112340567", Nombre = "Ana Lucía", Apellidos = "Mora Solís", Telefono = "8888-1234", Correo = "ana.mora@correo.com", Nacionalidad = "Costarricense", FechaRegistro = new DateTime(2026, 11, 10), Activo = true },
+                new Huesped { IdHuesped = 2, TipoIdentificacion = TiposIdentificacion.Pasaporte, Identificacion = "X1234567", Nombre = "John", Apellidos = "Carter", Telefono = "+1 305 555 0142", Correo = "john.carter@correo.com", Nacionalidad = "Estadounidense", FechaRegistro = new DateTime(2026, 11, 10), Activo = true },
+                new Huesped { IdHuesped = 3, TipoIdentificacion = TiposIdentificacion.Dimex, Identificacion = "155812345678", Nombre = "Valentina", Apellidos = "Rojas Pérez", Telefono = "7012-3456", Correo = "valentina.rojas@correo.com", Nacionalidad = "Colombiana", FechaRegistro = new DateTime(2026, 11, 10), Activo = true }
             );
         }
     }

@@ -168,6 +168,104 @@ namespace GestionHotelera.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GestionHotelera.Models.Huesped", b =>
+                {
+                    b.Property<int>("IdHuesped")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdHuesped"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Apellidos")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("Correo")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<DateTime>("FechaRegistro")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Identificacion")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Nacionalidad")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<string>("Telefono")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("TipoIdentificacion")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("IdHuesped");
+
+                    b.HasIndex("Identificacion")
+                        .IsUnique();
+
+                    b.ToTable("Huesped", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Huesped_TipoIdentificacion", "[TipoIdentificacion] IN (N'Cédula', N'Pasaporte', N'DIMEX')");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            IdHuesped = 1,
+                            Activo = true,
+                            Apellidos = "Mora Solís",
+                            Correo = "ana.mora@correo.com",
+                            FechaRegistro = new DateTime(2026, 11, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Identificacion = "112340567",
+                            Nacionalidad = "Costarricense",
+                            Nombre = "Ana Lucía",
+                            Telefono = "8888-1234",
+                            TipoIdentificacion = "Cédula"
+                        },
+                        new
+                        {
+                            IdHuesped = 2,
+                            Activo = true,
+                            Apellidos = "Carter",
+                            Correo = "john.carter@correo.com",
+                            FechaRegistro = new DateTime(2026, 11, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Identificacion = "X1234567",
+                            Nacionalidad = "Estadounidense",
+                            Nombre = "John",
+                            Telefono = "+1 305 555 0142",
+                            TipoIdentificacion = "Pasaporte"
+                        },
+                        new
+                        {
+                            IdHuesped = 3,
+                            Activo = true,
+                            Apellidos = "Rojas Pérez",
+                            Correo = "valentina.rojas@correo.com",
+                            FechaRegistro = new DateTime(2026, 11, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Identificacion = "155812345678",
+                            Nacionalidad = "Colombiana",
+                            Nombre = "Valentina",
+                            Telefono = "7012-3456",
+                            TipoIdentificacion = "DIMEX"
+                        });
+                });
+
             modelBuilder.Entity("GestionHotelera.Models.OpcionMenu", b =>
                 {
                     b.Property<int>("IdOpcionMenu")
