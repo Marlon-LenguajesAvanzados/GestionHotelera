@@ -1,0 +1,130 @@
+﻿@using GestionHotelera.Helpers
+@model GestionHotelera.Models.ViewModels.HabitacionesIndexViewModel
+@{
+    ViewData["Title"] = "Habitaciones";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <small class="text-dorado text-uppercase">Habitaciones</small>
+        <h1 class="h3 mb-0">Habitaciones</h1>
+    </div>
+    <a asp-action="Crear" class="btn btn-colibri">Nueva habitación</a>
+</div>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Mensaje"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    @foreach (var estado in EstadosHabitacion.Todos)
+    {
+        var cantidad = Model.Resumen.TryGetValue(estado, out var valor) ? valor : 0;
+        <a asp-action="Index" asp-route-estado="@estado" class="badge badge-estado @EstadosHabitacion.ClaseCss(estado) text-decoration-none">
+            @estado: @cantidad
+        </a>
+    }
+</div>
+
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <select name="piso" class="form-select">
+            <option value="">Todos los pisos</option>
+            @foreach (var piso in Model.Pisos)
+            {
+                <option value="@piso" selected="@(Model.Piso == piso)">Piso @piso</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="idTipo" class="form-select">
+            <option value="">Todos los tipos</option>
+            @foreach (var tipo in Model.Tipos)
+            {
+                <option value="@tipo.IdTipoHabitacion" selected="@(Model.IdTipo == tipo.IdTipoHabitacion)">@tipo.Nombre</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="estado" class="form-select">
+            <option value="">Todos los estados</option>
+            @foreach (var estado in EstadosHabitacion.Todos)
+            {
+                <option value="@estado" selected="@(Model.Estado == estado)">@estado</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-colibri flex-fill">Filtrar</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="tabla-colibri">
+                <tr>
+                    <th>Número</th>
+                    <th class="text-center">Piso</th>
+                    <th>Tipo</th>
+                    <th class="text-center">Capacidad</th>
+                    <th class="text-end">Tarifa por noche</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Habitaciones.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">No se encontraron habitaciones.</td>
+                    </tr>
+                }
+                @foreach (var habitacion in Model.Habitaciones)
+                {
+                    <tr class="@(habitacion.Activo ? "" : "fila-inactiva")">
+                        <td>
+                            <span class="fw-semibold">@habitacion.Numero</span>
+                            @if (!string.IsNullOrEmpty(habitacion.Observaciones))
+                            {
+                                <small class="text-muted d-block">@habitacion.Observaciones</small>
+                            }
+                        </td>
+                        <td class="text-center">@habitacion.Piso</td>
+                        <td>@habitacion.TipoHabitacion.Nombre</td>
+                        <td class="text-center">@habitacion.TipoHabitacion.Capacidad</td>
+                        <td class="text-end">@FormatoHelper.Colones(habitacion.TipoHabitacion.TarifaNoche)</td>
+                        <td>
+                            <span class="badge badge-estado @EstadosHabitacion.ClaseCss(habitacion.Estado)">@habitacion.Estado</span>
+                            @if (!habitacion.Activo)
+                            {
+                                <span class="badge bg-secondary ms-1">Inactiva</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Editar" asp-route-id="@habitacion.IdHabitacion" class="btn btn-sm btn-outline-secondary">Editar</a>
+                            <form asp-action="CambiarActivo" asp-route-id="@habitacion.IdHabitacion" method="post" class="d-inline"
+                                  onsubmit="return confirm('¿Desea @(habitacion.Activo ? "desactivar" : "activar") la habitación @habitacion.Numero?');">
+                                <button type="submit" class="btn btn-sm @(habitacion.Activo ? "btn-outline-danger" : "btn-outline-success")">
+                                    @(habitacion.Activo ? "Desactivar" : "Activar")
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

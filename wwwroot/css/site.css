@@ -273,3 +273,27 @@ h1, h2, h3, h4, h5, h6,
     .fila-inactiva td:last-child {
         opacity: 1;
     }
+.badge-estado {
+    font-weight: 500;
+    padding: 0.45em 0.75em;
+}
+
+.estado-disponible {
+    background-color: #2e7d4f;
+    color: #ffffff;
+}
+
+.estado-ocupada {
+    background-color: #a63d40;
+    color: #ffffff;
+}
+
+.estado-limpieza {
+    background-color: #3a7ca5;
+    color: #ffffff;
+}
+
+.estado-mantenimiento {
+    background-color: #c9822b;
+    color: #ffffff;
+}

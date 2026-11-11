@@ -104,6 +104,14 @@ namespace GestionHotelera.Controllers
             if (tipo == null)
                 return NotFound();
 
+            var cantidadHabitaciones = await _context.Habitaciones.CountAsync(h => h.IdTipoHabitacion == id);
+
+            if (cantidadHabitaciones > 0)
+            {
+                TempData["Error"] = $"No se puede eliminar el tipo {tipo.Nombre} porque tiene {cantidadHabitaciones} habitación(es) asignada(s).";
+                return RedirectToAction(nameof(Index));
+            }
+
             _context.TiposHabitacion.Remove(tipo);
             await _context.SaveChangesAsync();
 

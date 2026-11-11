@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace GestionHotelera.Models
 {
@@ -27,5 +28,8 @@ namespace GestionHotelera.Models
         [Column(TypeName = "decimal(10,2)")]
         [Display(Name = "Tarifa por noche (₡)")]
         public decimal TarifaNoche { get; set; }
+
+        [ValidateNever]
+        public ICollection<Habitacion> Habitaciones { get; set; } = new List<Habitacion>();
     }
 }
