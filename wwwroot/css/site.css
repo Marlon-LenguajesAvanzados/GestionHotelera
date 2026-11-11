@@ -356,3 +356,19 @@ h1, h2, h3, h4, h5, h6,
     opacity: 0.85;
     margin-top: 4px;
 }
+.tarjeta-disponible {
+    border-top: 4px solid var(--colibri-dorado) !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .tarjeta-disponible:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+    }
+
+.precio-total {
+    font-family: var(--fuente-titulos);
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--colibri-verde);
+}
