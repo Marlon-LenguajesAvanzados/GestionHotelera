@@ -18,6 +18,7 @@ namespace GestionHotelera.Models.Data
         public DbSet<Habitacion> Habitaciones { get; set; }
         public DbSet<Huesped> Huespedes { get; set; }
         public DbSet<Reserva> Reservas { get; set; }
+        public DbSet<Estadia> Estadias { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -98,6 +99,28 @@ namespace GestionHotelera.Models.Data
                 .HasOne(r => r.UsuarioRegistro)
                 .WithMany()
                 .HasForeignKey(r => r.IdUsuarioRegistro)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Estadia>().ToTable("Estadia", t =>
+                t.HasCheckConstraint("CK_Estadia_Fechas", "[FechaCheckOut] IS NULL OR [FechaCheckOut] >= [FechaCheckIn]"));
+            modelBuilder.Entity<Estadia>().HasIndex(e => e.IdReserva).IsUnique();
+
+            modelBuilder.Entity<Estadia>()
+                .HasOne(e => e.Reserva)
+                .WithOne()
+                .HasForeignKey<Estadia>(e => e.IdReserva)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Estadia>()
+                .HasOne(e => e.UsuarioCheckIn)
+                .WithMany()
+                .HasForeignKey(e => e.IdUsuarioCheckIn)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Estadia>()
+                .HasOne(e => e.UsuarioCheckOut)
+                .WithMany()
+                .HasForeignKey(e => e.IdUsuarioCheckOut)
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Rol>().HasData(

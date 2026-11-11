@@ -1,0 +1,28 @@
+﻿<script>
+    $(function () {
+        const formato = new Intl.NumberFormat('es-CR', { style: 'currency', currency: 'CRC', maximumFractionDigits: 0 });
+
+        function actualizarResumen() {
+            const $opcion = $('#IdHabitacion option:selected');
+            const tarifa = parseFloat($opcion.data('tarifa')) || 0;
+            const capacidad = parseInt($opcion.data('capacidad')) || 0;
+            const entrada = new Date($('#FechaEntrada').val() + 'T00:00:00');
+            const salida = new Date($('#FechaSalida').val() + 'T00:00:00');
+            const noches = Math.round((salida - entrada) / 86400000);
+            const personas = parseInt($('#CantidadHuespedes').val()) || 0;
+            const nochesValidas = !isNaN(noches) && noches > 0;
+
+            $('#resumenNoches').text(nochesValidas ? noches : '—');
+            $('#resumenTarifa').text(tarifa > 0 ? formato.format(tarifa) : '—');
+            $('#resumenTotal').text(tarifa > 0 && nochesValidas ? formato.format(tarifa * noches) : '—');
+
+            const excedeCapacidad = capacidad > 0 && personas > capacidad;
+            $('#avisoCapacidad').text(excedeCapacidad
+                ? 'Esta habitación tiene capacidad para ' + capacidad + (capacidad === 1 ? ' persona' : ' personas')
+                : '');
+        }
+
+        $('#IdHabitacion, #FechaEntrada, #FechaSalida, #CantidadHuespedes').on('change input', actualizarResumen);
+        actualizarResumen();
+    });
+</script>
