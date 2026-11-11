@@ -17,6 +17,7 @@ namespace GestionHotelera.Models.Data
         public DbSet<TipoHabitacion> TiposHabitacion { get; set; }
         public DbSet<Habitacion> Habitaciones { get; set; }
         public DbSet<Huesped> Huespedes { get; set; }
+        public DbSet<Reserva> Reservas { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -73,6 +74,31 @@ namespace GestionHotelera.Models.Data
             modelBuilder.Entity<Huesped>().ToTable("Huesped", t =>
                 t.HasCheckConstraint("CK_Huesped_TipoIdentificacion", "[TipoIdentificacion] IN (N'Cédula', N'Pasaporte', N'DIMEX')"));
             modelBuilder.Entity<Huesped>().HasIndex(h => h.Identificacion).IsUnique();
+
+            modelBuilder.Entity<Reserva>().ToTable("Reserva", t =>
+            {
+                t.HasCheckConstraint("CK_Reserva_Estado", "[Estado] IN ('Confirmada', 'EnCurso', 'Finalizada', 'Cancelada')");
+                t.HasCheckConstraint("CK_Reserva_Fechas", "[FechaSalida] > [FechaEntrada]");
+            });
+            modelBuilder.Entity<Reserva>().HasIndex(r => new { r.IdHabitacion, r.FechaEntrada, r.FechaSalida });
+
+            modelBuilder.Entity<Reserva>()
+                .HasOne(r => r.Huesped)
+                .WithMany()
+                .HasForeignKey(r => r.IdHuesped)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Reserva>()
+                .HasOne(r => r.Habitacion)
+                .WithMany()
+                .HasForeignKey(r => r.IdHabitacion)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Reserva>()
+                .HasOne(r => r.UsuarioRegistro)
+                .WithMany()
+                .HasForeignKey(r => r.IdUsuarioRegistro)
+                .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Rol>().HasData(
                 new Rol { IdRol = 1, Nombre = "Administrador", Descripcion = "Acceso total al sistema", Activo = true },
