@@ -1,0 +1,100 @@
+﻿@using GestionHotelera.Helpers
+@model GestionHotelera.Models.Estadia
+@{
+    ViewData["Title"] = "Check-out";
+    var culturaCR = new System.Globalization.CultureInfo("es-CR");
+    var reserva = Model.Reserva;
+    var hoy = DateTime.Today;
+}
+<div class="mb-4">
+    <small class="text-dorado text-uppercase">Recepción</small>
+    <h1 class="h3 mb-0">Check-out · Habitación @reserva.Habitacion.Numero</h1>
+</div>
+
+@if (hoy < reserva.FechaSalida)
+{
+    <div class="alert alert-warning">
+        <strong>Salida anticipada.</strong> La reserva termina el @reserva.FechaSalida.ToString("dddd dd/MM/yyyy", culturaCR).
+    </div>
+}
+else if (hoy > reserva.FechaSalida)
+{
+    <div class="alert alert-danger">
+        <strong>Salida atrasada.</strong> Estaba prevista para el @reserva.FechaSalida.ToString("dd/MM/yyyy") (@((hoy - reserva.FechaSalida).Days) día(s) de atraso).
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm borde-dorado">
+            <div class="card-body p-4">
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <small class="text-dorado text-uppercase">Huésped</small>
+                        <div class="fw-semibold fs-5">@reserva.Huesped.NombreCompleto</div>
+                        <div class="text-muted small">@reserva.Huesped.TipoIdentificacion @reserva.Huesped.Identificacion</div>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-dorado text-uppercase">Habitación</small>
+                        <div class="fw-semibold fs-5">@reserva.Habitacion.Numero · @reserva.Habitacion.TipoHabitacion.Nombre</div>
+                        <div class="text-muted small">Reserva #@reserva.IdReserva.ToString("D5")</div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4 text-center">
+                    <div class="col-md-4">
+                        <div class="dato-reserva">
+                            <small class="text-muted d-block">Check-in</small>
+                            <span class="fw-semibold">@Model.FechaCheckIn.ToString("dd/MM/yyyy HH:mm")</span>
+                            <small class="text-muted d-block">por @Model.UsuarioCheckIn.NombreCompleto</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="dato-reserva">
+                            <small class="text-muted d-block">Salida prevista</small>
+                            <span class="fw-semibold">@reserva.FechaSalida.ToString("ddd dd/MM/yyyy", culturaCR)</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="dato-reserva">
+                            <small class="text-muted d-block">Noches reservadas</small>
+                            <span class="fw-semibold">@reserva.Noches</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center border-top pt-3">
+                    <span class="fw-semibold">Total hospedaje</span>
+                    <span class="precio-total">@FormatoHelper.Colones(reserva.TotalHospedaje)</span>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.Observaciones))
+                {
+                    <div class="mt-4">
+                        <small class="text-dorado text-uppercase">Observaciones de llegada</small>
+                        <p class="mb-0">@Model.Observaciones</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Confirmar salida</h2>
+                <form asp-action="CheckOut" asp-route-id="@Model.IdEstadia" method="post">
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="llavesRecibidas" required />
+                        <label class="form-check-label" for="llavesRecibidas">Recibí las llaves de la habitación</label>
+                    </div>
+                    <p class="text-muted small">Al confirmar, la habitación pasa a limpieza y la reserva queda finalizada.</p>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-colibri">Confirmar check-out</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Volver</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

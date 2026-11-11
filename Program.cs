@@ -25,6 +25,7 @@ namespace GestionHotelera
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
             builder.Services.AddScoped<PermisoService>();
+            builder.Services.AddScoped<ReservaService>();
 
             builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
                 .AddCookie(options =>

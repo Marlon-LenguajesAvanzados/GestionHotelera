@@ -1,0 +1,48 @@
+﻿@model List<GestionHotelera.Models.Estadia>
+@{
+    var hoy = DateTime.Today;
+}
+<div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="tabla-colibri">
+            <tr>
+                <th>Habitación</th>
+                <th>Huésped</th>
+                <th>Check-in</th>
+                <th>Salida prevista</th>
+                <th class="text-end">Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var estadia in Model)
+            {
+                var salida = estadia.Reserva.FechaSalida;
+                <tr>
+                    <td class="fw-semibold">
+                        @estadia.Reserva.Habitacion.Numero
+                        <small class="text-muted d-block fw-normal">@estadia.Reserva.Habitacion.TipoHabitacion.Nombre</small>
+                    </td>
+                    <td>
+                        @estadia.Reserva.Huesped.NombreCompleto
+                        <small class="text-muted d-block">Reserva #@estadia.IdReserva.ToString("D5")</small>
+                    </td>
+                    <td>@estadia.FechaCheckIn.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>
+                        @salida.ToString("dd/MM/yyyy")
+                        @if (salida < hoy)
+                        {
+                            <small class="text-danger d-block">Atrasada @((hoy - salida).Days) día(s)</small>
+                        }
+                        else if (salida == hoy)
+                        {
+                            <small class="text-dorado d-block">Sale hoy</small>
+                        }
+                    </td>
+                    <td class="text-end">
+                        <a asp-action="CheckOut" asp-route-id="@estadia.IdEstadia" class="btn btn-sm @(salida <= hoy ? "btn-colibri" : "btn-outline-secondary")">Check-out</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -356,3 +356,63 @@ h1, h2, h3, h4, h5, h6,
     opacity: 0.85;
     margin-top: 4px;
 }
+.tarjeta-disponible {
+    border-top: 4px solid var(--colibri-dorado) !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .tarjeta-disponible:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+    }
+
+.precio-total {
+    font-family: var(--fuente-titulos);
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--colibri-verde);
+}
+
+.reserva-confirmada {
+    background-color: #3a7ca5;
+    color: #ffffff;
+}
+
+.reserva-encurso {
+    background-color: #2e7d4f;
+    color: #ffffff;
+}
+
+.reserva-finalizada {
+    background-color: #6c757d;
+    color: #ffffff;
+}
+
+.reserva-cancelada {
+    background-color: #a63d40;
+    color: #ffffff;
+}
+
+.resumen-reserva {
+    position: sticky;
+    top: 1rem;
+}
+
+.dato-reserva {
+    background-color: var(--colibri-crema);
+    border-radius: 10px;
+    padding: 10px;
+}
+
+@media print {
+    header,
+    footer,
+    .no-imprimir {
+        display: none !important;
+    }
+
+    body {
+        background-color: #ffffff;
+        margin-bottom: 0;
+    }
+}
