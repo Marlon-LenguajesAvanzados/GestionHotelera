@@ -329,6 +329,71 @@ namespace GestionHotelera.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GestionHotelera.Models.TipoHabitacion", b =>
+                {
+                    b.Property<int>("IdTipoHabitacion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdTipoHabitacion"));
+
+                    b.Property<int>("Capacidad")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Descripcion")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<decimal>("TarifaNoche")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.HasKey("IdTipoHabitacion");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
+
+                    b.ToTable("TipoHabitacion", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            IdTipoHabitacion = 1,
+                            Capacidad = 1,
+                            Descripcion = "Una cama individual, ideal para viajeros solos",
+                            Nombre = "Sencilla",
+                            TarifaNoche = 35000m
+                        },
+                        new
+                        {
+                            IdTipoHabitacion = 2,
+                            Capacidad = 2,
+                            Descripcion = "Dos camas individuales o una cama queen",
+                            Nombre = "Doble",
+                            TarifaNoche = 55000m
+                        },
+                        new
+                        {
+                            IdTipoHabitacion = 3,
+                            Capacidad = 4,
+                            Descripcion = "Dos camas queen y sofá cama",
+                            Nombre = "Familiar",
+                            TarifaNoche = 85000m
+                        },
+                        new
+                        {
+                            IdTipoHabitacion = 4,
+                            Capacidad = 2,
+                            Descripcion = "Cama king, sala y jacuzzi con vista a la montaña",
+                            Nombre = "Suite",
+                            TarifaNoche = 120000m
+                        });
+                });
+
             modelBuilder.Entity("GestionHotelera.Models.Usuario", b =>
                 {
                     b.Property<int>("IdUsuario")
