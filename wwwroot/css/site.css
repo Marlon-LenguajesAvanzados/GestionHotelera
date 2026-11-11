@@ -650,13 +650,7 @@ body.con-menu {
 }
 
     .con-menu small.text-dorado.text-uppercase:has(+ h1) {
-        display: block;
-        margin-bottom: .15rem;
-        font-size: .85rem;
-        font-weight: 500;
-        letter-spacing: 0;
-        text-transform: none !important;
-        color: var(--texto-secundario) !important;
+        display: none;
     }
 
 .con-menu .card {
