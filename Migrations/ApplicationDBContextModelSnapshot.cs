@@ -22,6 +22,152 @@ namespace GestionHotelera.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("GestionHotelera.Models.Habitacion", b =>
+                {
+                    b.Property<int>("IdHabitacion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdHabitacion"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("IdTipoHabitacion")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Numero")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("Observaciones")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<int>("Piso")
+                        .HasColumnType("int");
+
+                    b.HasKey("IdHabitacion");
+
+                    b.HasIndex("IdTipoHabitacion");
+
+                    b.HasIndex("Numero")
+                        .IsUnique();
+
+                    b.ToTable("Habitacion", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Habitacion_Estado", "[Estado] IN ('Disponible', 'Ocupada', 'Limpieza', 'Mantenimiento')");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            IdHabitacion = 1,
+                            Activo = true,
+                            Estado = "Disponible",
+                            IdTipoHabitacion = 1,
+                            Numero = "101",
+                            Piso = 1
+                        },
+                        new
+                        {
+                            IdHabitacion = 2,
+                            Activo = true,
+                            Estado = "Disponible",
+                            IdTipoHabitacion = 1,
+                            Numero = "102",
+                            Piso = 1
+                        },
+                        new
+                        {
+                            IdHabitacion = 3,
+                            Activo = true,
+                            Estado = "Disponible",
+                            IdTipoHabitacion = 2,
+                            Numero = "103",
+                            Piso = 1
+                        },
+                        new
+                        {
+                            IdHabitacion = 4,
+                            Activo = true,
+                            Estado = "Limpieza",
+                            IdTipoHabitacion = 2,
+                            Numero = "104",
+                            Piso = 1
+                        },
+                        new
+                        {
+                            IdHabitacion = 5,
+                            Activo = true,
+                            Estado = "Disponible",
+                            IdTipoHabitacion = 2,
+                            Numero = "201",
+                            Piso = 2
+                        },
+                        new
+                        {
+                            IdHabitacion = 6,
+                            Activo = true,
+                            Estado = "Mantenimiento",
+                            IdTipoHabitacion = 2,
+                            Numero = "202",
+                            Observaciones = "Reparación del aire acondicionado",
+                            Piso = 2
+                        },
+                        new
+                        {
+                            IdHabitacion = 7,
+                            Activo = true,
+                            Estado = "Disponible",
+                            IdTipoHabitacion = 3,
+                            Numero = "203",
+                            Piso = 2
+                        },
+                        new
+                        {
+                            IdHabitacion = 8,
+                            Activo = true,
+                            Estado = "Disponible",
+                            IdTipoHabitacion = 3,
+                            Numero = "204",
+                            Piso = 2
+                        },
+                        new
+                        {
+                            IdHabitacion = 9,
+                            Activo = true,
+                            Estado = "Disponible",
+                            IdTipoHabitacion = 4,
+                            Numero = "301",
+                            Piso = 3
+                        },
+                        new
+                        {
+                            IdHabitacion = 10,
+                            Activo = true,
+                            Estado = "Disponible",
+                            IdTipoHabitacion = 4,
+                            Numero = "302",
+                            Piso = 3
+                        },
+                        new
+                        {
+                            IdHabitacion = 11,
+                            Activo = true,
+                            Estado = "Disponible",
+                            IdTipoHabitacion = 3,
+                            Numero = "303",
+                            Piso = 3
+                        });
+                });
+
             modelBuilder.Entity("GestionHotelera.Models.OpcionMenu", b =>
                 {
                     b.Property<int>("IdOpcionMenu")
@@ -329,6 +475,71 @@ namespace GestionHotelera.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GestionHotelera.Models.TipoHabitacion", b =>
+                {
+                    b.Property<int>("IdTipoHabitacion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdTipoHabitacion"));
+
+                    b.Property<int>("Capacidad")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Descripcion")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<decimal>("TarifaNoche")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.HasKey("IdTipoHabitacion");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
+
+                    b.ToTable("TipoHabitacion", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            IdTipoHabitacion = 1,
+                            Capacidad = 1,
+                            Descripcion = "Una cama individual, ideal para viajeros solos",
+                            Nombre = "Sencilla",
+                            TarifaNoche = 35000m
+                        },
+                        new
+                        {
+                            IdTipoHabitacion = 2,
+                            Capacidad = 2,
+                            Descripcion = "Dos camas individuales o una cama queen",
+                            Nombre = "Doble",
+                            TarifaNoche = 55000m
+                        },
+                        new
+                        {
+                            IdTipoHabitacion = 3,
+                            Capacidad = 4,
+                            Descripcion = "Dos camas queen y sofá cama",
+                            Nombre = "Familiar",
+                            TarifaNoche = 85000m
+                        },
+                        new
+                        {
+                            IdTipoHabitacion = 4,
+                            Capacidad = 2,
+                            Descripcion = "Cama king, sala y jacuzzi con vista a la montaña",
+                            Nombre = "Suite",
+                            TarifaNoche = 120000m
+                        });
+                });
+
             modelBuilder.Entity("GestionHotelera.Models.Usuario", b =>
                 {
                     b.Property<int>("IdUsuario")
@@ -406,6 +617,17 @@ namespace GestionHotelera.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GestionHotelera.Models.Habitacion", b =>
+                {
+                    b.HasOne("GestionHotelera.Models.TipoHabitacion", "TipoHabitacion")
+                        .WithMany("Habitaciones")
+                        .HasForeignKey("IdTipoHabitacion")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("TipoHabitacion");
+                });
+
             modelBuilder.Entity("GestionHotelera.Models.RolOpcionMenu", b =>
                 {
                     b.HasOne("GestionHotelera.Models.OpcionMenu", "OpcionMenu")
@@ -454,6 +676,11 @@ namespace GestionHotelera.Migrations
                     b.Navigation("RolOpciones");
 
                     b.Navigation("UsuarioRoles");
+                });
+
+            modelBuilder.Entity("GestionHotelera.Models.TipoHabitacion", b =>
+                {
+                    b.Navigation("Habitaciones");
                 });
 
             modelBuilder.Entity("GestionHotelera.Models.Usuario", b =>

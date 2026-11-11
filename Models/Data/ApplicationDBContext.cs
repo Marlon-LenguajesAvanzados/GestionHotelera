@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using GestionHotelera.Helpers;
+using Microsoft.EntityFrameworkCore;
 
 namespace GestionHotelera.Models.Data
 {
@@ -13,6 +14,8 @@ namespace GestionHotelera.Models.Data
         public DbSet<UsuarioRol> UsuarioRoles { get; set; }
         public DbSet<OpcionMenu> OpcionesMenu { get; set; }
         public DbSet<RolOpcionMenu> RolOpcionesMenu { get; set; }
+        public DbSet<TipoHabitacion> TiposHabitacion { get; set; }
+        public DbSet<Habitacion> Habitaciones { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -52,6 +55,19 @@ namespace GestionHotelera.Models.Data
                 .HasOne(ro => ro.OpcionMenu)
                 .WithMany(o => o.RolOpciones)
                 .HasForeignKey(ro => ro.IdOpcionMenu);
+
+            modelBuilder.Entity<TipoHabitacion>().ToTable("TipoHabitacion");
+            modelBuilder.Entity<TipoHabitacion>().HasIndex(t => t.Nombre).IsUnique();
+
+            modelBuilder.Entity<Habitacion>().ToTable("Habitacion", t =>
+                t.HasCheckConstraint("CK_Habitacion_Estado", "[Estado] IN ('Disponible', 'Ocupada', 'Limpieza', 'Mantenimiento')"));
+            modelBuilder.Entity<Habitacion>().HasIndex(h => h.Numero).IsUnique();
+
+            modelBuilder.Entity<Habitacion>()
+                .HasOne(h => h.TipoHabitacion)
+                .WithMany(t => t.Habitaciones)
+                .HasForeignKey(h => h.IdTipoHabitacion)
+                .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Rol>().HasData(
                 new Rol { IdRol = 1, Nombre = "Administrador", Descripcion = "Acceso total al sistema", Activo = true },
@@ -104,6 +120,27 @@ namespace GestionHotelera.Models.Data
                 new RolOpcionMenu { IdRol = 3, IdOpcionMenu = 12 },
                 new RolOpcionMenu { IdRol = 3, IdOpcionMenu = 13 },
                 new RolOpcionMenu { IdRol = 3, IdOpcionMenu = 14 }
+            );
+
+            modelBuilder.Entity<TipoHabitacion>().HasData(
+                new TipoHabitacion { IdTipoHabitacion = 1, Nombre = "Sencilla", Descripcion = "Una cama individual, ideal para viajeros solos", Capacidad = 1, TarifaNoche = 35000m },
+                new TipoHabitacion { IdTipoHabitacion = 2, Nombre = "Doble", Descripcion = "Dos camas individuales o una cama queen", Capacidad = 2, TarifaNoche = 55000m },
+                new TipoHabitacion { IdTipoHabitacion = 3, Nombre = "Familiar", Descripcion = "Dos camas queen y sofá cama", Capacidad = 4, TarifaNoche = 85000m },
+                new TipoHabitacion { IdTipoHabitacion = 4, Nombre = "Suite", Descripcion = "Cama king, sala y jacuzzi con vista a la montaña", Capacidad = 2, TarifaNoche = 120000m }
+            );
+
+            modelBuilder.Entity<Habitacion>().HasData(
+                new Habitacion { IdHabitacion = 1, Numero = "101", Piso = 1, IdTipoHabitacion = 1, Estado = EstadosHabitacion.Disponible, Activo = true },
+                new Habitacion { IdHabitacion = 2, Numero = "102", Piso = 1, IdTipoHabitacion = 1, Estado = EstadosHabitacion.Disponible, Activo = true },
+                new Habitacion { IdHabitacion = 3, Numero = "103", Piso = 1, IdTipoHabitacion = 2, Estado = EstadosHabitacion.Disponible, Activo = true },
+                new Habitacion { IdHabitacion = 4, Numero = "104", Piso = 1, IdTipoHabitacion = 2, Estado = EstadosHabitacion.Limpieza, Activo = true },
+                new Habitacion { IdHabitacion = 5, Numero = "201", Piso = 2, IdTipoHabitacion = 2, Estado = EstadosHabitacion.Disponible, Activo = true },
+                new Habitacion { IdHabitacion = 6, Numero = "202", Piso = 2, IdTipoHabitacion = 2, Estado = EstadosHabitacion.Mantenimiento, Observaciones = "Reparación del aire acondicionado", Activo = true },
+                new Habitacion { IdHabitacion = 7, Numero = "203", Piso = 2, IdTipoHabitacion = 3, Estado = EstadosHabitacion.Disponible, Activo = true },
+                new Habitacion { IdHabitacion = 8, Numero = "204", Piso = 2, IdTipoHabitacion = 3, Estado = EstadosHabitacion.Disponible, Activo = true },
+                new Habitacion { IdHabitacion = 9, Numero = "301", Piso = 3, IdTipoHabitacion = 4, Estado = EstadosHabitacion.Disponible, Activo = true },
+                new Habitacion { IdHabitacion = 10, Numero = "302", Piso = 3, IdTipoHabitacion = 4, Estado = EstadosHabitacion.Disponible, Activo = true },
+                new Habitacion { IdHabitacion = 11, Numero = "303", Piso = 3, IdTipoHabitacion = 3, Estado = EstadosHabitacion.Disponible, Activo = true }
             );
         }
     }

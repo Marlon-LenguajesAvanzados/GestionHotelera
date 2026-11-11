@@ -1,0 +1,26 @@
+﻿@model GestionHotelera.Models.TipoHabitacion
+@{
+    ViewData["Title"] = "Editar tipo de habitación";
+}
+<div class="mb-4">
+    <small class="text-dorado text-uppercase">Habitaciones</small>
+    <h1 class="h3 mb-0">Editar tipo de habitación</h1>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <form asp-action="Editar" asp-route-id="@Model.IdTipoHabitacion" method="post">
+            <input type="hidden" asp-for="IdTipoHabitacion" />
+            <partial name="_FormularioTipo" model="Model" />
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-colibri">Guardar cambios</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

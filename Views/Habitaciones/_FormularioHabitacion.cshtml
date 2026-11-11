@@ -1,0 +1,50 @@
+﻿@using GestionHotelera.Helpers
+@model GestionHotelera.Models.Habitacion
+@{
+    var esOcupada = Model.Estado == EstadosHabitacion.Ocupada;
+    var estados = esOcupada ? new[] { EstadosHabitacion.Ocupada } : EstadosHabitacion.Manuales;
+}
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="Numero" class="form-label"></label>
+        <input asp-for="Numero" class="form-control" autocomplete="off" />
+        <span asp-validation-for="Numero" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Piso" class="form-label"></label>
+        <input asp-for="Piso" type="number" min="1" max="20" step="1" class="form-control" />
+        <span asp-validation-for="Piso" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="IdTipoHabitacion" class="form-label"></label>
+        <select asp-for="IdTipoHabitacion" asp-items="@(ViewData["Tipos"] as SelectList)" class="form-select">
+            <option value="0">Seleccione un tipo</option>
+        </select>
+        <span asp-validation-for="IdTipoHabitacion" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Estado" class="form-label"></label>
+        <select asp-for="Estado" class="form-select" disabled="@esOcupada">
+            @foreach (var estado in estados)
+            {
+                <option value="@estado" selected="@(Model.Estado == estado)">@estado</option>
+            }
+        </select>
+        @if (esOcupada)
+        {
+            <div class="form-text">La habitación está ocupada. Se libera con el check-out.</div>
+        }
+        <span asp-validation-for="Estado" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-8">
+        <label asp-for="Observaciones" class="form-label"></label>
+        <input asp-for="Observaciones" class="form-control" placeholder="Ejemplo: vista al jardín, reparación pendiente" />
+        <span asp-validation-for="Observaciones" class="text-danger small"></span>
+    </div>
+</div>
