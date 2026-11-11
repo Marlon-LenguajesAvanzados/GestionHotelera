@@ -11,20 +11,19 @@ namespace GestionHotelera.Models.Data
         public DbSet<Rol> Roles { get; set; }
         public DbSet<Usuario> Usuarios { get; set; }
         public DbSet<UsuarioRol> UsuarioRoles { get; set; }
+        public DbSet<OpcionMenu> OpcionesMenu { get; set; }
+        public DbSet<RolOpcionMenu> RolOpcionesMenu { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
-            
             modelBuilder.Entity<Rol>().ToTable("Rol");
             modelBuilder.Entity<Rol>().HasIndex(r => r.Nombre).IsUnique();
 
-            
             modelBuilder.Entity<Usuario>().ToTable("Usuario");
             modelBuilder.Entity<Usuario>().HasIndex(u => u.NombreUsuario).IsUnique();
 
-            
             modelBuilder.Entity<UsuarioRol>().ToTable("UsuarioRol");
             modelBuilder.Entity<UsuarioRol>().HasKey(ur => new { ur.IdUsuario, ur.IdRol });
 
@@ -38,14 +37,28 @@ namespace GestionHotelera.Models.Data
                 .WithMany(r => r.UsuarioRoles)
                 .HasForeignKey(ur => ur.IdRol);
 
-            
+            modelBuilder.Entity<OpcionMenu>().ToTable("OpcionMenu");
+            modelBuilder.Entity<OpcionMenu>().HasIndex(o => new { o.Controlador, o.Accion }).IsUnique();
+
+            modelBuilder.Entity<RolOpcionMenu>().ToTable("RolOpcionMenu");
+            modelBuilder.Entity<RolOpcionMenu>().HasKey(ro => new { ro.IdRol, ro.IdOpcionMenu });
+
+            modelBuilder.Entity<RolOpcionMenu>()
+                .HasOne(ro => ro.Rol)
+                .WithMany(r => r.RolOpciones)
+                .HasForeignKey(ro => ro.IdRol);
+
+            modelBuilder.Entity<RolOpcionMenu>()
+                .HasOne(ro => ro.OpcionMenu)
+                .WithMany(o => o.RolOpciones)
+                .HasForeignKey(ro => ro.IdOpcionMenu);
+
             modelBuilder.Entity<Rol>().HasData(
                 new Rol { IdRol = 1, Nombre = "Administrador", Descripcion = "Acceso total al sistema", Activo = true },
                 new Rol { IdRol = 2, Nombre = "Recepcionista", Descripcion = "Reservas, check-in, check-out y huéspedes", Activo = true },
                 new Rol { IdRol = 3, Nombre = "Contabilidad", Descripcion = "Facturación, pagos y reportes", Activo = true }
             );
 
-            
             modelBuilder.Entity<Usuario>().HasData(
                 new Usuario
                 {
@@ -58,9 +71,39 @@ namespace GestionHotelera.Models.Data
                 }
             );
 
-            
             modelBuilder.Entity<UsuarioRol>().HasData(
                 new UsuarioRol { IdUsuario = 1, IdRol = 1 }
+            );
+
+            modelBuilder.Entity<OpcionMenu>().HasData(
+                new OpcionMenu { IdOpcionMenu = 1, Modulo = "Seguridad", Nombre = "Usuarios", Controlador = "Usuarios", Accion = "Index", Orden = 1, Activo = true },
+                new OpcionMenu { IdOpcionMenu = 2, Modulo = "Seguridad", Nombre = "Roles", Controlador = "Roles", Accion = "Index", Orden = 2, Activo = true },
+                new OpcionMenu { IdOpcionMenu = 3, Modulo = "Habitaciones", Nombre = "Tipos de habitación", Controlador = "TiposHabitacion", Accion = "Index", Orden = 3, Activo = true },
+                new OpcionMenu { IdOpcionMenu = 4, Modulo = "Habitaciones", Nombre = "Habitaciones", Controlador = "Habitaciones", Accion = "Index", Orden = 4, Activo = true },
+                new OpcionMenu { IdOpcionMenu = 5, Modulo = "Reservas", Nombre = "Disponibilidad", Controlador = "Reservas", Accion = "Disponibilidad", Orden = 5, Activo = true },
+                new OpcionMenu { IdOpcionMenu = 6, Modulo = "Reservas", Nombre = "Reservas", Controlador = "Reservas", Accion = "Index", Orden = 6, Activo = true },
+                new OpcionMenu { IdOpcionMenu = 7, Modulo = "Reservas", Nombre = "Check-in / Check-out", Controlador = "Estadias", Accion = "Index", Orden = 7, Activo = true },
+                new OpcionMenu { IdOpcionMenu = 8, Modulo = "Huéspedes", Nombre = "Huéspedes", Controlador = "Huespedes", Accion = "Index", Orden = 8, Activo = true },
+                new OpcionMenu { IdOpcionMenu = 9, Modulo = "Huéspedes", Nombre = "Consumos", Controlador = "Consumos", Accion = "Index", Orden = 9, Activo = true },
+                new OpcionMenu { IdOpcionMenu = 10, Modulo = "Facturación", Nombre = "Servicios", Controlador = "Servicios", Accion = "Index", Orden = 10, Activo = true },
+                new OpcionMenu { IdOpcionMenu = 11, Modulo = "Facturación", Nombre = "Facturas", Controlador = "Facturas", Accion = "Index", Orden = 11, Activo = true },
+                new OpcionMenu { IdOpcionMenu = 12, Modulo = "Facturación", Nombre = "Pagos", Controlador = "Pagos", Accion = "Index", Orden = 12, Activo = true },
+                new OpcionMenu { IdOpcionMenu = 13, Modulo = "Reportes", Nombre = "Reportes", Controlador = "Reportes", Accion = "Index", Orden = 13, Activo = true },
+                new OpcionMenu { IdOpcionMenu = 14, Modulo = "Reportes", Nombre = "Dashboard", Controlador = "Dashboard", Accion = "Index", Orden = 14, Activo = true }
+            );
+
+            modelBuilder.Entity<RolOpcionMenu>().HasData(
+                new RolOpcionMenu { IdRol = 2, IdOpcionMenu = 4 },
+                new RolOpcionMenu { IdRol = 2, IdOpcionMenu = 5 },
+                new RolOpcionMenu { IdRol = 2, IdOpcionMenu = 6 },
+                new RolOpcionMenu { IdRol = 2, IdOpcionMenu = 7 },
+                new RolOpcionMenu { IdRol = 2, IdOpcionMenu = 8 },
+                new RolOpcionMenu { IdRol = 2, IdOpcionMenu = 9 },
+                new RolOpcionMenu { IdRol = 2, IdOpcionMenu = 14 },
+                new RolOpcionMenu { IdRol = 3, IdOpcionMenu = 11 },
+                new RolOpcionMenu { IdRol = 3, IdOpcionMenu = 12 },
+                new RolOpcionMenu { IdRol = 3, IdOpcionMenu = 13 },
+                new RolOpcionMenu { IdRol = 3, IdOpcionMenu = 14 }
             );
         }
     }

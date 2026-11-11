@@ -22,6 +22,190 @@ namespace GestionHotelera.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("GestionHotelera.Models.OpcionMenu", b =>
+                {
+                    b.Property<int>("IdOpcionMenu")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdOpcionMenu"));
+
+                    b.Property<string>("Accion")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Controlador")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<string>("Modulo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<int>("Orden")
+                        .HasColumnType("int");
+
+                    b.HasKey("IdOpcionMenu");
+
+                    b.HasIndex("Controlador", "Accion")
+                        .IsUnique();
+
+                    b.ToTable("OpcionMenu", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            IdOpcionMenu = 1,
+                            Accion = "Index",
+                            Activo = true,
+                            Controlador = "Usuarios",
+                            Modulo = "Seguridad",
+                            Nombre = "Usuarios",
+                            Orden = 1
+                        },
+                        new
+                        {
+                            IdOpcionMenu = 2,
+                            Accion = "Index",
+                            Activo = true,
+                            Controlador = "Roles",
+                            Modulo = "Seguridad",
+                            Nombre = "Roles",
+                            Orden = 2
+                        },
+                        new
+                        {
+                            IdOpcionMenu = 3,
+                            Accion = "Index",
+                            Activo = true,
+                            Controlador = "TiposHabitacion",
+                            Modulo = "Habitaciones",
+                            Nombre = "Tipos de habitación",
+                            Orden = 3
+                        },
+                        new
+                        {
+                            IdOpcionMenu = 4,
+                            Accion = "Index",
+                            Activo = true,
+                            Controlador = "Habitaciones",
+                            Modulo = "Habitaciones",
+                            Nombre = "Habitaciones",
+                            Orden = 4
+                        },
+                        new
+                        {
+                            IdOpcionMenu = 5,
+                            Accion = "Disponibilidad",
+                            Activo = true,
+                            Controlador = "Reservas",
+                            Modulo = "Reservas",
+                            Nombre = "Disponibilidad",
+                            Orden = 5
+                        },
+                        new
+                        {
+                            IdOpcionMenu = 6,
+                            Accion = "Index",
+                            Activo = true,
+                            Controlador = "Reservas",
+                            Modulo = "Reservas",
+                            Nombre = "Reservas",
+                            Orden = 6
+                        },
+                        new
+                        {
+                            IdOpcionMenu = 7,
+                            Accion = "Index",
+                            Activo = true,
+                            Controlador = "Estadias",
+                            Modulo = "Reservas",
+                            Nombre = "Check-in / Check-out",
+                            Orden = 7
+                        },
+                        new
+                        {
+                            IdOpcionMenu = 8,
+                            Accion = "Index",
+                            Activo = true,
+                            Controlador = "Huespedes",
+                            Modulo = "Huéspedes",
+                            Nombre = "Huéspedes",
+                            Orden = 8
+                        },
+                        new
+                        {
+                            IdOpcionMenu = 9,
+                            Accion = "Index",
+                            Activo = true,
+                            Controlador = "Consumos",
+                            Modulo = "Huéspedes",
+                            Nombre = "Consumos",
+                            Orden = 9
+                        },
+                        new
+                        {
+                            IdOpcionMenu = 10,
+                            Accion = "Index",
+                            Activo = true,
+                            Controlador = "Servicios",
+                            Modulo = "Facturación",
+                            Nombre = "Servicios",
+                            Orden = 10
+                        },
+                        new
+                        {
+                            IdOpcionMenu = 11,
+                            Accion = "Index",
+                            Activo = true,
+                            Controlador = "Facturas",
+                            Modulo = "Facturación",
+                            Nombre = "Facturas",
+                            Orden = 11
+                        },
+                        new
+                        {
+                            IdOpcionMenu = 12,
+                            Accion = "Index",
+                            Activo = true,
+                            Controlador = "Pagos",
+                            Modulo = "Facturación",
+                            Nombre = "Pagos",
+                            Orden = 12
+                        },
+                        new
+                        {
+                            IdOpcionMenu = 13,
+                            Accion = "Index",
+                            Activo = true,
+                            Controlador = "Reportes",
+                            Modulo = "Reportes",
+                            Nombre = "Reportes",
+                            Orden = 13
+                        },
+                        new
+                        {
+                            IdOpcionMenu = 14,
+                            Accion = "Index",
+                            Activo = true,
+                            Controlador = "Dashboard",
+                            Modulo = "Reportes",
+                            Nombre = "Dashboard",
+                            Orden = 14
+                        });
+                });
+
             modelBuilder.Entity("GestionHotelera.Models.Rol", b =>
                 {
                     b.Property<int>("IdRol")
@@ -70,6 +254,78 @@ namespace GestionHotelera.Migrations
                             Activo = true,
                             Descripcion = "Facturación, pagos y reportes",
                             Nombre = "Contabilidad"
+                        });
+                });
+
+            modelBuilder.Entity("GestionHotelera.Models.RolOpcionMenu", b =>
+                {
+                    b.Property<int>("IdRol")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdOpcionMenu")
+                        .HasColumnType("int");
+
+                    b.HasKey("IdRol", "IdOpcionMenu");
+
+                    b.HasIndex("IdOpcionMenu");
+
+                    b.ToTable("RolOpcionMenu", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            IdRol = 2,
+                            IdOpcionMenu = 4
+                        },
+                        new
+                        {
+                            IdRol = 2,
+                            IdOpcionMenu = 5
+                        },
+                        new
+                        {
+                            IdRol = 2,
+                            IdOpcionMenu = 6
+                        },
+                        new
+                        {
+                            IdRol = 2,
+                            IdOpcionMenu = 7
+                        },
+                        new
+                        {
+                            IdRol = 2,
+                            IdOpcionMenu = 8
+                        },
+                        new
+                        {
+                            IdRol = 2,
+                            IdOpcionMenu = 9
+                        },
+                        new
+                        {
+                            IdRol = 2,
+                            IdOpcionMenu = 14
+                        },
+                        new
+                        {
+                            IdRol = 3,
+                            IdOpcionMenu = 11
+                        },
+                        new
+                        {
+                            IdRol = 3,
+                            IdOpcionMenu = 12
+                        },
+                        new
+                        {
+                            IdRol = 3,
+                            IdOpcionMenu = 13
+                        },
+                        new
+                        {
+                            IdRol = 3,
+                            IdOpcionMenu = 14
                         });
                 });
 
@@ -150,6 +406,25 @@ namespace GestionHotelera.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GestionHotelera.Models.RolOpcionMenu", b =>
+                {
+                    b.HasOne("GestionHotelera.Models.OpcionMenu", "OpcionMenu")
+                        .WithMany("RolOpciones")
+                        .HasForeignKey("IdOpcionMenu")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GestionHotelera.Models.Rol", "Rol")
+                        .WithMany("RolOpciones")
+                        .HasForeignKey("IdRol")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("OpcionMenu");
+
+                    b.Navigation("Rol");
+                });
+
             modelBuilder.Entity("GestionHotelera.Models.UsuarioRol", b =>
                 {
                     b.HasOne("GestionHotelera.Models.Rol", "Rol")
@@ -169,8 +444,15 @@ namespace GestionHotelera.Migrations
                     b.Navigation("Usuario");
                 });
 
+            modelBuilder.Entity("GestionHotelera.Models.OpcionMenu", b =>
+                {
+                    b.Navigation("RolOpciones");
+                });
+
             modelBuilder.Entity("GestionHotelera.Models.Rol", b =>
                 {
+                    b.Navigation("RolOpciones");
+
                     b.Navigation("UsuarioRoles");
                 });
 

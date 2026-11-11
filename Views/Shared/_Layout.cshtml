@@ -28,7 +28,7 @@
                         </li>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <partial name="_MenuPrincipal" />
+                            @await Component.InvokeAsync("Menu")
                         }
                     </ul>
                     @if (User.Identity?.IsAuthenticated == true)

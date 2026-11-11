@@ -1,8 +1,5 @@
-﻿@using GestionHotelera.Helpers
-@{
-    var opciones = MenuHelper.ObtenerOpciones(User);
-}
-@foreach (var grupo in opciones.GroupBy(o => o.Modulo))
+﻿@model List<GestionHotelera.Models.OpcionMenu>
+@foreach (var grupo in Model.GroupBy(o => o.Modulo))
 {
     <li class="nav-item dropdown">
         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">@grupo.Key</a>

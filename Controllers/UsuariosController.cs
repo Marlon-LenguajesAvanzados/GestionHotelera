@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GestionHotelera.Controllers
 {
-    [Authorize(Roles = RolesSistema.Administrador)]
+    [ValidarPermiso]
     public class UsuariosController : Controller
     {
         private readonly ApplicationDBContext _context;
