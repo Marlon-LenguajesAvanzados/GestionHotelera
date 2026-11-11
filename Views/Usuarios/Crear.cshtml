@@ -15,7 +15,7 @@
             <div class="row g-3">
                 <div class="col-md-6">
                     <label asp-for="NombreUsuario" class="form-label"></label>
-                    <input asp-for="NombreUsuario" class="form-control" autofocus />
+                    <input asp-for="NombreUsuario" class="form-control" autocomplete="off" autofocus />
                     <span asp-validation-for="NombreUsuario" class="text-danger small"></span>
                 </div>
 
@@ -40,14 +40,14 @@
 
                 <div class="col-md-6">
                     <label asp-for="Contrasena" class="form-label"></label>
-                    <input asp-for="Contrasena" class="form-control" />
+                    <input asp-for="Contrasena" class="form-control" autocomplete="new-password" />
                     <div class="form-text">Mínimo 8 caracteres, con letras y números.</div>
                     <span asp-validation-for="Contrasena" class="text-danger small"></span>
                 </div>
 
                 <div class="col-md-6">
                     <label asp-for="ConfirmarContrasena" class="form-label"></label>
-                    <input asp-for="ConfirmarContrasena" class="form-control" />
+                    <input asp-for="ConfirmarContrasena" class="form-control" autocomplete="new-password" />
                     <span asp-validation-for="ConfirmarContrasena" class="text-danger small"></span>
                 </div>
 
