@@ -1,0 +1,18 @@
+﻿@model int
+@{
+    var noEncontrado = Model == 404;
+    ViewData["Title"] = noEncontrado ? "Página no encontrada" : "No se pudo completar";
+}
+<div class="pagina-estado">
+    <div class="codigo-estado">@Model</div>
+    <h1 class="h3 mb-2">@(noEncontrado ? "No encontramos lo que busca" : "No se pudo completar la solicitud")</h1>
+    <p class="text-muted mb-4">
+        @(noEncontrado
+            ? "La dirección no existe o el registro ya no está disponible. Revise el enlace o vuelva al inicio."
+            : "Revise los datos e intente de nuevo. Si el problema continúa, comuníquese con el administrador del sistema.")
+    </p>
+    <div class="d-flex justify-content-center gap-2">
+        <button type="button" class="btn btn-outline-secondary" onclick="history.back()">Regresar</button>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-colibri">Ir al inicio</a>
+    </div>
+</div>

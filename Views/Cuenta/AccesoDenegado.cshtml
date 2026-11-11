@@ -1,8 +1,14 @@
 ﻿@{
-    ViewData["Title"] = "Acceso denegado";
+    ViewData["Title"] = "Acceso restringido";
 }
-<div class="text-center mt-5">
-    <h1 class="h3 text-danger">Acceso denegado</h1>
-    <p>No tiene permisos para ingresar a esta opción.</p>
-    <a asp-controller="Home" asp-action="Index" class="btn btn-colibri">Volver al inicio</a>
+<div class="pagina-estado">
+    <div class="icono-estado"><i class="bi bi-shield-lock"></i></div>
+    <h1 class="h3 mb-2">No tiene acceso a esta sección</h1>
+    <p class="text-muted mb-4">
+        Su rol no incluye permiso para esta opción. Si la necesita para su trabajo, solicítela al administrador del sistema.
+    </p>
+    <div class="d-flex justify-content-center gap-2">
+        <button type="button" class="btn btn-outline-secondary" onclick="history.back()">Regresar</button>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-colibri">Ir al inicio</a>
+    </div>
 </div>

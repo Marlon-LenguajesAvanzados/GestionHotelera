@@ -878,6 +878,34 @@ body.con-menu {
         text-transform: uppercase;
     }
 
+.pagina-estado {
+    max-width: 520px;
+    margin: 4rem auto;
+    text-align: center;
+}
+
+.codigo-estado {
+    margin-bottom: 1rem;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 4.5rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--colibri-dorado);
+}
+
+.icono-estado {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 1.25rem;
+    border-radius: 50%;
+    background-color: #f1eee4;
+    font-size: 2rem;
+    color: var(--colibri-verde);
+}
+
 @media print {
     .menu-lateral,
     .barra-superior {
@@ -891,4 +919,47 @@ body.con-menu {
     .contenido-pagina {
         padding: 0;
     }
+}
+.con-menu .badge.bg-success,
+.con-menu .badge.bg-danger,
+.con-menu .badge.bg-secondary,
+.con-menu .badge.bg-warning {
+    display: inline-flex;
+    align-items: center;
+    gap: .4em;
+    padding: .35em .7em;
+    border-radius: 999px;
+    font-size: .78rem;
+    font-weight: 600;
+}
+
+    .con-menu .badge.bg-success::before,
+    .con-menu .badge.bg-danger::before,
+    .con-menu .badge.bg-secondary::before,
+    .con-menu .badge.bg-warning::before {
+        content: "";
+        width: .45em;
+        height: .45em;
+        border-radius: 50%;
+        background-color: currentColor;
+    }
+
+.con-menu .badge.bg-success {
+    background-color: #e6f2ea !important;
+    color: #1f6b3f !important;
+}
+
+.con-menu .badge.bg-danger {
+    background-color: #f8e5e3 !important;
+    color: #a0362c !important;
+}
+
+.con-menu .badge.bg-secondary {
+    background-color: #ecebe6 !important;
+    color: #5c5b55 !important;
+}
+
+.con-menu .badge.bg-warning {
+    background-color: #fbefdc !important;
+    color: #9a5b12 !important;
 }

@@ -15,9 +15,7 @@ namespace GestionHotelera
 
             builder.Services.AddControllersWithViews(options =>
             {
-                var politica = new AuthorizationPolicyBuilder()
-                    .RequireAuthenticatedUser()
-                    .Build();
+                var politica = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
                 options.Filters.Add(new AuthorizeFilter(politica));
             });
 
@@ -45,12 +43,11 @@ namespace GestionHotelera
                 app.UseHsts();
             }
 
+            app.UseStatusCodePagesWithReExecute("/Home/Estado/{0}");
             app.UseHttpsRedirection();
             app.UseRouting();
-
             app.UseAuthentication();
             app.UseAuthorization();
-
             app.MapStaticAssets();
             app.MapControllerRoute(
                 name: "default",

@@ -26,7 +26,7 @@
         ["Dashboard/Index"] = "bi-speedometer2"
     };
 }
-<a asp-controller="Home" asp-action="Index" class="menu-enlace @(controlador == "Home" ? "activo" : string.Empty)">
+<a asp-controller="Home" asp-action="Index" class="menu-enlace @(controlador == "Home" && accion == "Index" ? "activo" : string.Empty)">
     <i class="bi bi-house"></i>
     <span>Inicio</span>
 </a>

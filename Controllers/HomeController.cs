@@ -4,6 +4,7 @@ using GestionHotelera.Models;
 using GestionHotelera.Models.Data;
 using GestionHotelera.Models.ViewModels;
 using GestionHotelera.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -68,6 +69,16 @@ namespace GestionHotelera.Controllers
             };
 
             return View(modelo);
+        }
+
+        [AllowAnonymous]
+        public IActionResult Estado(int id)
+        {
+            if (id < 400 || id > 599)
+                id = 404;
+
+            Response.StatusCode = id;
+            return View(id);
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
