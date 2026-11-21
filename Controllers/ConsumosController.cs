@@ -65,6 +65,9 @@ namespace GestionHotelera.Controllers
             if (estadia == null || estadia.FechaCheckOut != null)
                 return BadRequest("La estadía no existe o ya hizo check-out.");
 
+            if (await _context.Facturas.AnyAsync(f => f.IdEstadia == idEstadia))
+                return BadRequest("Esta estadía ya tiene factura emitida; no se pueden agregar más consumos.");
+
             var servicio = await _context.Servicios.FirstOrDefaultAsync(s => s.IdServicio == idServicio && s.Activo);
             if (servicio == null)
                 return BadRequest("Seleccione un servicio activo.");
@@ -99,6 +102,9 @@ namespace GestionHotelera.Controllers
 
             if (consumo.Estadia.FechaCheckOut != null)
                 return BadRequest("No se puede eliminar un consumo de una estadía cerrada.");
+
+            if (await _context.Facturas.AnyAsync(f => f.IdEstadia == consumo.IdEstadia))
+                return BadRequest("Esta estadía ya tiene factura emitida; no se pueden eliminar consumos.");
 
             var idEstadia = consumo.IdEstadia;
             _context.Consumos.Remove(consumo);

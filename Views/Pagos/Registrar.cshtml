@@ -1,0 +1,59 @@
+@using GestionHotelera.Helpers
+@using GestionHotelera.Models
+@model Pago
+@{
+    ViewData["Title"] = "Registrar pago";
+    var factura = ViewData["Factura"] as Factura;
+}
+<div class="mb-4">
+    <small class="text-dorado text-uppercase">Facturación</small>
+    <h1 class="h3 mb-0">Registrar pago</h1>
+    @if (factura != null)
+    {
+        <p class="text-muted mb-0">Factura @factura.NumeroFactura · @factura.Estadia.Reserva.Huesped.Nombre @factura.Estadia.Reserva.Huesped.Apellidos · Saldo <strong class="text-dorado">@FormatoHelper.Colones(factura.Saldo)</strong></p>
+    }
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <form asp-action="Registrar" method="post">
+            <input type="hidden" asp-for="IdFactura" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="Monto" class="form-label"></label>
+                    <div class="input-group">
+                        <span class="input-group-text">₡</span>
+                        <input asp-for="Monto" type="number" min="1" step="0.01" class="form-control" required
+                               value="@Model.Monto.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" />
+                    </div>
+                    <span asp-validation-for="Monto" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Metodo" class="form-label"></label>
+                    <select asp-for="Metodo" class="form-select" required>
+                        <option value="">Seleccione...</option>
+                        @foreach (var m in MetodosPago.Todos)
+                        {
+                            <option value="@m">@m</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Metodo" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Referencia" class="form-label"></label>
+                    <input asp-for="Referencia" class="form-control" placeholder="Obligatorio si no es efectivo" />
+                    <span asp-validation-for="Referencia" class="text-danger small"></span>
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-colibri">Registrar pago</button>
+                <a asp-controller="Facturas" asp-action="Detalle" asp-route-id="@Model.IdFactura" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

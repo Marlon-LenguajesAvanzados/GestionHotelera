@@ -1,0 +1,79 @@
+@using GestionHotelera.Helpers
+@using GestionHotelera.Models
+@model Factura
+@{
+    ViewData["Title"] = "Factura " + Model.NumeroFactura;
+    var consumos = ViewData["Consumos"] as List<Consumo> ?? new();
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <small class="text-dorado text-uppercase">Facturación</small>
+        <h1 class="h3 mb-0">Factura @Model.NumeroFactura</h1>
+    </div>
+    <div class="d-flex gap-2">
+        @if (Model.Estado != EstadosFactura.Pagada)
+        {
+            <a asp-controller="Pagos" asp-action="Registrar" asp-route-idFactura="@Model.IdFactura" class="btn btn-colibri">Registrar pago</a>
+        }
+        <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Imprimir</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Volver</a>
+    </div>
+</div>
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">@TempData["Mensaje"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">@TempData["Error"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+}
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <div><strong>Huésped:</strong> @Model.Estadia.Reserva.Huesped.Nombre @Model.Estadia.Reserva.Huesped.Apellidos</div>
+                <div><strong>Identificación:</strong> @Model.Estadia.Reserva.Huesped.Identificacion</div>
+                <div><strong>Habitación:</strong> @Model.Estadia.Reserva.Habitacion.Numero</div>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <div><strong>Emitida:</strong> @Model.FechaEmision.ToString("dd/MM/yyyy HH:mm")</div>
+                <div><strong>Estado:</strong> <span class="badge @(Model.Estado == EstadosFactura.Pagada ? "bg-success-subtle text-success" : "bg-warning-subtle text-warning")">@Model.Estado</span></div>
+            </div>
+        </div>
+        <table class="table align-middle">
+            <thead class="tabla-colibri"><tr><th>Detalle</th><th class="text-center">Cant.</th><th class="text-end">Precio</th><th class="text-end">Subtotal</th></tr></thead>
+            <tbody>
+                <tr><td>Hospedaje</td><td class="text-center">@Model.Noches noche(s)</td><td class="text-end">@FormatoHelper.Colones(Model.TarifaNoche)</td><td class="text-end">@FormatoHelper.Colones(Model.SubtotalHospedaje)</td></tr>
+                @foreach (var c in consumos)
+                {
+                    <tr><td>@c.Servicio.Nombre</td><td class="text-center">@c.Cantidad</td><td class="text-end">@FormatoHelper.Colones(c.PrecioUnitario)</td><td class="text-end">@FormatoHelper.Colones(c.Subtotal)</td></tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr><th colspan="3" class="text-end">IVA 13%</th><th class="text-end">@FormatoHelper.Colones(Model.Impuesto)</th></tr>
+                <tr><th colspan="3" class="text-end">Total</th><th class="text-end text-dorado fs-5">@FormatoHelper.Colones(Model.Total)</th></tr>
+                <tr><th colspan="3" class="text-end">Pagado</th><th class="text-end">@FormatoHelper.Colones(Model.MontoPagado)</th></tr>
+                <tr><th colspan="3" class="text-end">Saldo</th><th class="text-end">@FormatoHelper.Colones(Model.Saldo)</th></tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+@if (Model.Pagos.Any())
+{
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <h2 class="h6">Pagos</h2>
+            <table class="table mb-0">
+                <thead class="tabla-colibri"><tr><th>Fecha</th><th>Método</th><th>Referencia</th><th class="text-end">Monto</th></tr></thead>
+                <tbody>
+                    @foreach (var p in Model.Pagos.OrderBy(p => p.Fecha))
+                    {
+                        <tr><td>@p.Fecha.ToString("dd/MM/yyyy HH:mm")</td><td>@p.Metodo</td><td>@(p.Referencia ?? "—")</td><td class="text-end">@FormatoHelper.Colones(p.Monto)</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

@@ -104,6 +104,67 @@ namespace GestionHotelera.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GestionHotelera.Models.Factura", b =>
+                {
+                    b.Property<int>("IdFactura")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdFactura"));
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("FechaEmision")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("IdEstadia")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdUsuarioEmision")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Impuesto")
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<int>("Noches")
+                        .HasColumnType("int");
+
+                    b.Property<string>("NumeroFactura")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<decimal>("SubtotalConsumos")
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<decimal>("SubtotalHospedaje")
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<decimal>("TarifaNoche")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal>("Total")
+                        .HasColumnType("decimal(12,2)");
+
+                    b.HasKey("IdFactura");
+
+                    b.HasIndex("IdEstadia")
+                        .IsUnique();
+
+                    b.HasIndex("IdUsuarioEmision");
+
+                    b.HasIndex("NumeroFactura")
+                        .IsUnique();
+
+                    b.ToTable("Factura", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Factura_Estado", "[Estado] IN ('Pendiente', 'Pagada')");
+                        });
+                });
+
             modelBuilder.Entity("GestionHotelera.Models.Habitacion", b =>
                 {
                     b.Property<int>("IdHabitacion")
@@ -529,6 +590,47 @@ namespace GestionHotelera.Migrations
                             Modulo = "Reportes",
                             Nombre = "Dashboard",
                             Orden = 14
+                        });
+                });
+
+            modelBuilder.Entity("GestionHotelera.Models.Pago", b =>
+                {
+                    b.Property<int>("IdPago")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdPago"));
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("IdFactura")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdUsuarioRegistro")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Metodo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<decimal>("Monto")
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<string>("Referencia")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("IdPago");
+
+                    b.HasIndex("IdFactura");
+
+                    b.HasIndex("IdUsuarioRegistro");
+
+                    b.ToTable("Pago", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Pago_Monto", "[Monto] > 0");
                         });
                 });
 
@@ -998,6 +1100,25 @@ namespace GestionHotelera.Migrations
                     b.Navigation("UsuarioCheckOut");
                 });
 
+            modelBuilder.Entity("GestionHotelera.Models.Factura", b =>
+                {
+                    b.HasOne("GestionHotelera.Models.Estadia", "Estadia")
+                        .WithMany()
+                        .HasForeignKey("IdEstadia")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GestionHotelera.Models.Usuario", "UsuarioEmision")
+                        .WithMany()
+                        .HasForeignKey("IdUsuarioEmision")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Estadia");
+
+                    b.Navigation("UsuarioEmision");
+                });
+
             modelBuilder.Entity("GestionHotelera.Models.Habitacion", b =>
                 {
                     b.HasOne("GestionHotelera.Models.TipoHabitacion", "TipoHabitacion")
@@ -1007,6 +1128,25 @@ namespace GestionHotelera.Migrations
                         .IsRequired();
 
                     b.Navigation("TipoHabitacion");
+                });
+
+            modelBuilder.Entity("GestionHotelera.Models.Pago", b =>
+                {
+                    b.HasOne("GestionHotelera.Models.Factura", "Factura")
+                        .WithMany("Pagos")
+                        .HasForeignKey("IdFactura")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GestionHotelera.Models.Usuario", "UsuarioRegistro")
+                        .WithMany()
+                        .HasForeignKey("IdUsuarioRegistro")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Factura");
+
+                    b.Navigation("UsuarioRegistro");
                 });
 
             modelBuilder.Entity("GestionHotelera.Models.Reserva", b =>
@@ -1072,6 +1212,11 @@ namespace GestionHotelera.Migrations
                     b.Navigation("Rol");
 
                     b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("GestionHotelera.Models.Factura", b =>
+                {
+                    b.Navigation("Pagos");
                 });
 
             modelBuilder.Entity("GestionHotelera.Models.OpcionMenu", b =>

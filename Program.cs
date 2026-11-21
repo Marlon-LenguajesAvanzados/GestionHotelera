@@ -1,7 +1,11 @@
-using Microsoft.AspNetCore.Authentication.Cookies;
+﻿using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.EntityFrameworkCore;
+using CoreWCF;
+using CoreWCF.Channels;
+using CoreWCF.Configuration;
+using CoreWCF.Description;
 using GestionHotelera.Models.Data;
 using GestionHotelera.Services;
 
@@ -24,6 +28,12 @@ namespace GestionHotelera
 
             builder.Services.AddScoped<PermisoService>();
             builder.Services.AddScoped<ReservaService>();
+
+            // WCF billing service (CoreWCF): used by controllers and exposed as a SOAP endpoint.
+            builder.Services.AddScoped<FacturacionService>();
+            builder.Services.AddScoped<IFacturacionService>(sp => sp.GetRequiredService<FacturacionService>());
+            builder.Services.AddServiceModelServices();
+            builder.Services.AddServiceModelMetadata();
 
             builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
                 .AddCookie(options =>
@@ -48,6 +58,16 @@ namespace GestionHotelera
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();
+
+            // SOAP endpoint of the WCF service. WSDL: /Services/FacturacionService.svc?wsdl
+            app.UseServiceModel(servicio =>
+            {
+                servicio.AddService<FacturacionService>();
+                servicio.AddServiceEndpoint<FacturacionService, IFacturacionService>(
+                    new BasicHttpBinding(BasicHttpSecurityMode.Transport), "/Services/FacturacionService.svc");
+            });
+            var metadatos = app.Services.GetRequiredService<ServiceMetadataBehavior>();
+            metadatos.HttpsGetEnabled = true;
             app.MapStaticAssets();
             app.MapControllerRoute(
                 name: "default",

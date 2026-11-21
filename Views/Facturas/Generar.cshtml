@@ -1,0 +1,39 @@
+@using GestionHotelera.Helpers
+@model GestionHotelera.Services.CalculoFactura
+@{
+    ViewData["Title"] = "Generar factura";
+}
+<div class="mb-4">
+    <small class="text-dorado text-uppercase">Facturación</small>
+    <h1 class="h3 mb-0">Vista previa de factura</h1>
+    <p class="text-muted mb-0">Calculada por el servicio WCF de facturación.</p>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <p><strong>Huésped:</strong> @Model.Huesped · <strong>Habitación:</strong> @Model.Habitacion</p>
+        <table class="table align-middle">
+            <thead class="tabla-colibri"><tr><th>Detalle</th><th class="text-center">Cant.</th><th class="text-end">Precio</th><th class="text-end">Subtotal</th></tr></thead>
+            <tbody>
+                <tr><td>Hospedaje</td><td class="text-center">@Model.Noches noche(s)</td><td class="text-end">@FormatoHelper.Colones(Model.TarifaNoche)</td><td class="text-end">@FormatoHelper.Colones(Model.SubtotalHospedaje)</td></tr>
+                @foreach (var l in Model.Consumos)
+                {
+                    <tr><td>@l.Servicio</td><td class="text-center">@l.Cantidad</td><td class="text-end">@FormatoHelper.Colones(l.PrecioUnitario)</td><td class="text-end">@FormatoHelper.Colones(l.Subtotal)</td></tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr><th colspan="3" class="text-end">Subtotal</th><th class="text-end">@FormatoHelper.Colones(Model.SubtotalHospedaje + Model.SubtotalConsumos)</th></tr>
+                <tr><th colspan="3" class="text-end">IVA 13%</th><th class="text-end">@FormatoHelper.Colones(Model.Impuesto)</th></tr>
+                <tr><th colspan="3" class="text-end">Total</th><th class="text-end text-dorado fs-5">@FormatoHelper.Colones(Model.Total)</th></tr>
+            </tfoot>
+        </table>
+
+        <form asp-action="Generar" method="post" class="d-flex gap-2"
+              onsubmit="return confirm('Después de emitir la factura ya no se pueden agregar consumos. ¿Continuar?');">
+            <input type="hidden" name="idEstadia" value="@Model.IdEstadia" />
+            <input type="hidden" name="confirmar" value="true" />
+            <button type="submit" class="btn btn-colibri">Emitir factura</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>

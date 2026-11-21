@@ -1,0 +1,77 @@
+@using GestionHotelera.Helpers
+@using GestionHotelera.Models
+@model List<Factura>
+@{
+    ViewData["Title"] = "Facturas";
+    var sinFactura = ViewData["SinFactura"] as List<Estadia> ?? new();
+    var estadoSel = ViewData["Estado"] as string;
+}
+<div class="mb-4">
+    <small class="text-dorado text-uppercase">Facturación</small>
+    <h1 class="h3 mb-0">Facturas</h1>
+</div>
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">@TempData["Mensaje"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">@TempData["Error"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+}
+
+@if (sinFactura.Any())
+{
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h6 mb-3">Estadías abiertas sin factura</h2>
+            @foreach (var e in sinFactura)
+            {
+                <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                    <span>Habitación <strong>@e.Reserva.Habitacion.Numero</strong> · @e.Reserva.Huesped.Nombre @e.Reserva.Huesped.Apellidos</span>
+                    <a asp-action="Generar" asp-route-idEstadia="@e.IdEstadia" class="btn btn-sm btn-colibri">Generar factura</a>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <select name="estado" class="form-select" onchange="this.form.submit()">
+            <option value="">Todas las facturas</option>
+            @foreach (var est in EstadosFactura.Todos)
+            {
+                <option value="@est" selected="@(est == estadoSel)">@est</option>
+            }
+        </select>
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="tabla-colibri">
+                <tr><th>Número</th><th>Fecha</th><th>Huésped</th><th>Hab.</th><th class="text-end">Total</th><th class="text-end">Saldo</th><th>Estado</th><th></th></tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-4">No hay facturas.</td></tr>
+                }
+                @foreach (var f in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@f.NumeroFactura</td>
+                        <td>@f.FechaEmision.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@f.Estadia.Reserva.Huesped.Nombre @f.Estadia.Reserva.Huesped.Apellidos</td>
+                        <td>@f.Estadia.Reserva.Habitacion.Numero</td>
+                        <td class="text-end">@FormatoHelper.Colones(f.Total)</td>
+                        <td class="text-end">@FormatoHelper.Colones(f.Saldo)</td>
+                        <td><span class="badge @(f.Estado == EstadosFactura.Pagada ? "bg-success-subtle text-success" : "bg-warning-subtle text-warning")">@f.Estado</span></td>
+                        <td class="text-end"><a asp-action="Detalle" asp-route-id="@f.IdFactura" class="btn btn-sm btn-outline-secondary">Ver</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
