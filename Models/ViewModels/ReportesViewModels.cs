@@ -52,6 +52,8 @@ namespace GestionHotelera.Models.ViewModels
         public int HabitacionesOcupadas { get; set; }
         public int TotalHabitaciones { get; set; }
         public int HuespedesRegistrados { get; set; }
+        public int LlegadasHoy { get; set; }
+        public int SalidasHoy { get; set; }
         public List<string> Dias { get; set; } = new();
         public List<decimal> IngresosPorDia { get; set; } = new();
         public List<FilaTotal> TopServicios { get; set; } = new();

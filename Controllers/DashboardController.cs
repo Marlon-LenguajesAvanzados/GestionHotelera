@@ -42,6 +42,10 @@ namespace GestionHotelera.Controllers
                 HabitacionesOcupadas = await _context.Estadias.CountAsync(e => e.FechaCheckOut == null),
                 HuespedesRegistrados = await _context.Huespedes.CountAsync(),
 
+                // Today's arrivals (confirmed reservations starting today) and departures (open stays ending today or before).
+                LlegadasHoy = await _context.Reservas.CountAsync(r => r.Estado == EstadosReserva.Confirmada && r.FechaEntrada == hoy),
+                SalidasHoy = await _context.Estadias.CountAsync(e => e.FechaCheckOut == null && e.Reserva.FechaSalida <= hoy),
+
                 TopServicios = await _context.Consumos
                     .AsNoTracking()
                     .Where(c => c.Fecha >= inicioMes)
