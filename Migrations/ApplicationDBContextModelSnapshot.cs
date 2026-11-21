@@ -679,6 +679,90 @@ namespace GestionHotelera.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GestionHotelera.Models.Servicio", b =>
+                {
+                    b.Property<int>("IdServicio")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdServicio"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Categoria")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Descripcion")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<decimal>("Precio")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.HasKey("IdServicio");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
+
+                    b.ToTable("Servicio", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Servicio_Categoria", "[Categoria] IN (N'Restaurante', N'Bar', N'Lavandería', N'Spa', N'Transporte', N'Tours', N'Otro')");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            IdServicio = 1,
+                            Activo = true,
+                            Categoria = "Restaurante",
+                            Descripcion = "Desayuno típico e internacional",
+                            Nombre = "Desayuno buffet",
+                            Precio = 8500m
+                        },
+                        new
+                        {
+                            IdServicio = 2,
+                            Activo = true,
+                            Categoria = "Lavandería",
+                            Descripcion = "Por bolsa de ropa",
+                            Nombre = "Lavado y planchado",
+                            Precio = 6000m
+                        },
+                        new
+                        {
+                            IdServicio = 3,
+                            Activo = true,
+                            Categoria = "Spa",
+                            Nombre = "Masaje relajante 60 min",
+                            Precio = 35000m
+                        },
+                        new
+                        {
+                            IdServicio = 4,
+                            Activo = true,
+                            Categoria = "Transporte",
+                            Nombre = "Traslado al aeropuerto",
+                            Precio = 25000m
+                        },
+                        new
+                        {
+                            IdServicio = 5,
+                            Activo = true,
+                            Categoria = "Tours",
+                            Descripcion = "Guiado, medio día",
+                            Nombre = "Tour a la catarata",
+                            Precio = 30000m
+                        });
+                });
+
             modelBuilder.Entity("GestionHotelera.Models.TipoHabitacion", b =>
                 {
                     b.Property<int>("IdTipoHabitacion")
