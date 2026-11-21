@@ -20,6 +20,7 @@ namespace GestionHotelera.Models.Data
         public DbSet<Reserva> Reservas { get; set; }
         public DbSet<Estadia> Estadias { get; set; }
         public DbSet<Servicio> Servicios { get; set; }
+        public DbSet<Consumo> Consumos { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -112,6 +113,28 @@ namespace GestionHotelera.Models.Data
                 new Servicio { IdServicio = 3, Nombre = "Masaje relajante 60 min", Categoria = "Spa", Precio = 35000, Activo = true },
                 new Servicio { IdServicio = 4, Nombre = "Traslado al aeropuerto", Categoria = "Transporte", Precio = 25000, Activo = true },
                 new Servicio { IdServicio = 5, Nombre = "Tour a la catarata", Categoria = "Tours", Descripcion = "Guiado, medio día", Precio = 30000, Activo = true });
+
+            // Charges of services to a stay (RF-11)
+            modelBuilder.Entity<Consumo>().ToTable("Consumo", t =>
+                t.HasCheckConstraint("CK_Consumo_Cantidad", "[Cantidad] > 0"));
+
+            modelBuilder.Entity<Consumo>()
+                .HasOne(c => c.Estadia)
+                .WithMany()
+                .HasForeignKey(c => c.IdEstadia)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Consumo>()
+                .HasOne(c => c.Servicio)
+                .WithMany()
+                .HasForeignKey(c => c.IdServicio)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Consumo>()
+                .HasOne(c => c.UsuarioRegistro)
+                .WithMany()
+                .HasForeignKey(c => c.IdUsuarioRegistro)
+                .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Estadia>().ToTable("Estadia", t =>
                 t.HasCheckConstraint("CK_Estadia_Fechas", "[FechaCheckOut] IS NULL OR [FechaCheckOut] >= [FechaCheckIn]"));
