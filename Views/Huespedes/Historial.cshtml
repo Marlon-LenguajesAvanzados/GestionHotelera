@@ -1,0 +1,85 @@
+@using GestionHotelera.Helpers
+@model GestionHotelera.Models.ViewModels.HistorialHuespedViewModel
+@{
+    ViewData["Title"] = "Historial del huésped";
+    var huesped = Model.Huesped;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <small class="text-dorado text-uppercase">Huéspedes</small>
+        <h1 class="h3 mb-0">Historial de @huesped.NombreCompleto</h1>
+        <small class="text-muted">@huesped.TipoIdentificacion @huesped.Identificacion · @(huesped.Nacionalidad ?? "Nacionalidad no indicada")</small>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Volver</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <small class="text-muted">Reservas registradas</small>
+                <div class="h3 mb-0">@Model.TotalReservas</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <small class="text-muted">Estadías completadas</small>
+                <div class="h3 mb-0">@Model.EstadiasCompletadas</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <small class="text-muted">Noches reservadas (sin canceladas)</small>
+                <div class="h3 mb-0">@Model.NochesTotales</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="tabla-colibri">
+                <tr>
+                    <th>Reserva</th>
+                    <th>Habitación</th>
+                    <th>Fechas reservadas</th>
+                    <th class="text-center">Noches</th>
+                    <th>Estado</th>
+                    <th>Check-in</th>
+                    <th>Check-out</th>
+                    <th class="text-end">Hospedaje</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Registros.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">Este huésped todavía no tiene reservas.</td>
+                    </tr>
+                }
+                @foreach (var registro in Model.Registros)
+                {
+                    var reserva = registro.Reserva;
+                    <tr>
+                        <td class="fw-semibold">#@reserva.IdReserva</td>
+                        <td>
+                            @reserva.Habitacion.Numero
+                            <small class="text-muted d-block">@reserva.Habitacion.TipoHabitacion.Nombre</small>
+                        </td>
+                        <td>@reserva.FechaEntrada.ToString("dd/MM/yyyy") al @reserva.FechaSalida.ToString("dd/MM/yyyy")</td>
+                        <td class="text-center">@reserva.Noches</td>
+                        <td><span class="badge badge-estado @EstadosReserva.ClaseCss(reserva.Estado)">@EstadosReserva.Texto(reserva.Estado)</span></td>
+                        <td>@(registro.Estadia?.FechaCheckIn.ToString("dd/MM/yyyy HH:mm") ?? "—")</td>
+                        <td>@(registro.Estadia?.FechaCheckOut?.ToString("dd/MM/yyyy HH:mm") ?? (registro.Estadia != null ? "Alojado" : "—"))</td>
+                        <td class="text-end">@FormatoHelper.Colones(reserva.TotalHospedaje)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

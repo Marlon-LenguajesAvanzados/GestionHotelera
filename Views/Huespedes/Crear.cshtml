@@ -1,0 +1,25 @@
+@model GestionHotelera.Models.Huesped
+@{
+    ViewData["Title"] = "Nuevo huésped";
+}
+<div class="mb-4">
+    <small class="text-dorado text-uppercase">Huéspedes</small>
+    <h1 class="h3 mb-0">Nuevo huésped</h1>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <form asp-action="Crear" method="post">
+            <partial name="_FormularioHuesped" model="Model" />
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-colibri">Guardar</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
