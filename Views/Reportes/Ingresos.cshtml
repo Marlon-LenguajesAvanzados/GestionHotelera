@@ -1,0 +1,57 @@
+@using GestionHotelera.Helpers
+@model GestionHotelera.Models.ViewModels.ReporteIngresosViewModel
+@{
+    ViewData["Title"] = "Reporte de ingresos";
+}
+<div class="mb-4">
+    <small class="text-dorado text-uppercase">Reportes</small>
+    <h1 class="h3 mb-0">Reporte de ingresos</h1>
+</div>
+@{ ViewData["Accion"] = "Ingresos"; ViewData["Desde"] = Model.Desde; ViewData["Hasta"] = Model.Hasta; }
+<partial name="_Filtro" />
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><small class="text-muted">Total cobrado</small><div class="h3 mb-0 text-dorado">@FormatoHelper.Colones(Model.TotalCobrado)</div></div></div></div>
+    <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><small class="text-muted">Total facturado</small><div class="h3 mb-0">@FormatoHelper.Colones(Model.TotalFacturado)</div></div></div></div>
+    <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><small class="text-muted">Pendiente de cobro</small><div class="h3 mb-0">@FormatoHelper.Colones(Model.PendienteCobro)</div></div></div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm"><div class="card-body">
+            <h2 class="h6">Facturación por concepto</h2>
+            <table class="table mb-0">
+                <tr><td>Hospedaje</td><td class="text-end">@FormatoHelper.Colones(Model.Hospedaje)</td></tr>
+                <tr><td>Consumos</td><td class="text-end">@FormatoHelper.Colones(Model.Consumos)</td></tr>
+                <tr><td>IVA</td><td class="text-end">@FormatoHelper.Colones(Model.Impuestos)</td></tr>
+                <tr><th>Total</th><th class="text-end text-dorado">@FormatoHelper.Colones(Model.TotalFacturado)</th></tr>
+            </table>
+        </div></div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm"><div class="card-body">
+            <h2 class="h6">Cobrado por método de pago</h2>
+            <table class="table mb-0">
+                <thead class="tabla-colibri"><tr><th>Método</th><th class="text-center">Pagos</th><th class="text-end">Monto</th></tr></thead>
+                @foreach (var f in Model.PorMetodo)
+                {
+                    <tr><td>@f.Nombre</td><td class="text-center">@f.Cantidad</td><td class="text-end">@FormatoHelper.Colones(f.Monto)</td></tr>
+                }
+                @if (!Model.PorMetodo.Any()) { <tr><td colspan="3" class="text-muted text-center">Sin pagos.</td></tr> }
+            </table>
+        </div></div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm"><div class="card-body">
+            <h2 class="h6">Servicios más vendidos</h2>
+            <table class="table mb-0">
+                <thead class="tabla-colibri"><tr><th>Servicio</th><th class="text-center">Cant.</th><th class="text-end">Monto</th></tr></thead>
+                @foreach (var f in Model.PorServicio)
+                {
+                    <tr><td>@f.Nombre</td><td class="text-center">@f.Cantidad</td><td class="text-end">@FormatoHelper.Colones(f.Monto)</td></tr>
+                }
+                @if (!Model.PorServicio.Any()) { <tr><td colspan="3" class="text-muted text-center">Sin consumos.</td></tr> }
+            </table>
+        </div></div>
+    </div>
+</div>
