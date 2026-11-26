@@ -22,6 +22,46 @@ namespace GestionHotelera.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("GestionHotelera.Models.Consumo", b =>
+                {
+                    b.Property<int>("IdConsumo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdConsumo"));
+
+                    b.Property<int>("Cantidad")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("IdEstadia")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdServicio")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdUsuarioRegistro")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("PrecioUnitario")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.HasKey("IdConsumo");
+
+                    b.HasIndex("IdEstadia");
+
+                    b.HasIndex("IdServicio");
+
+                    b.HasIndex("IdUsuarioRegistro");
+
+                    b.ToTable("Consumo", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Consumo_Cantidad", "[Cantidad] > 0");
+                        });
+                });
+
             modelBuilder.Entity("GestionHotelera.Models.Estadia", b =>
                 {
                     b.Property<int>("IdEstadia")
@@ -903,6 +943,33 @@ namespace GestionHotelera.Migrations
                             IdUsuario = 1,
                             IdRol = 1
                         });
+                });
+
+            modelBuilder.Entity("GestionHotelera.Models.Consumo", b =>
+                {
+                    b.HasOne("GestionHotelera.Models.Estadia", "Estadia")
+                        .WithMany()
+                        .HasForeignKey("IdEstadia")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GestionHotelera.Models.Servicio", "Servicio")
+                        .WithMany()
+                        .HasForeignKey("IdServicio")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GestionHotelera.Models.Usuario", "UsuarioRegistro")
+                        .WithMany()
+                        .HasForeignKey("IdUsuarioRegistro")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Estadia");
+
+                    b.Navigation("Servicio");
+
+                    b.Navigation("UsuarioRegistro");
                 });
 
             modelBuilder.Entity("GestionHotelera.Models.Estadia", b =>

@@ -153,7 +153,13 @@ namespace GestionHotelera.Controllers
             if (servicio == null)
                 return NotFound();
 
-            // When consumptions (RF-11) exist, a service with charges must be deactivated instead of deleted.
+            // A service already charged to a stay must be deactivated instead of deleted.
+            if (await _context.Consumos.AnyAsync(c => c.IdServicio == id))
+            {
+                TempData["Error"] = $"No se puede eliminar {servicio.Nombre} porque ya tiene consumos registrados. Desactívelo en su lugar.";
+                return RedirectToAction(nameof(Index));
+            }
+
             _context.Servicios.Remove(servicio);
             await _context.SaveChangesAsync();
 
