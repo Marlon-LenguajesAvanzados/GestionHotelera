@@ -1,0 +1,60 @@
+@using GestionHotelera.Helpers
+@model GestionHotelera.Models.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var ocupacion = Model.TotalHabitaciones == 0 ? 0 : Math.Round(100.0 * Model.HabitacionesOcupadas / Model.TotalHabitaciones);
+}
+<div class="mb-4">
+    <small class="text-dorado text-uppercase">Reportes</small>
+    <h1 class="h3 mb-0">Dashboard gerencial</h1>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="card border-0 shadow-sm"><div class="card-body"><small class="text-muted">Cobrado hoy</small><div class="h4 mb-0 text-dorado">@FormatoHelper.Colones(Model.IngresosHoy)</div></div></div></div>
+    <div class="col-md-3"><div class="card border-0 shadow-sm"><div class="card-body"><small class="text-muted">Cobrado este mes</small><div class="h4 mb-0">@FormatoHelper.Colones(Model.IngresosMes)</div></div></div></div>
+    <div class="col-md-3"><div class="card border-0 shadow-sm"><div class="card-body"><small class="text-muted">Facturas pendientes (@Model.FacturasPendientes)</small><div class="h4 mb-0">@FormatoHelper.Colones(Model.SaldoPendiente)</div></div></div></div>
+    <div class="col-md-3"><div class="card border-0 shadow-sm"><div class="card-body"><small class="text-muted">Ocupación actual</small><div class="h4 mb-0">@ocupacion % <small class="text-muted fs-6">(@Model.HabitacionesOcupadas de @Model.TotalHabitaciones)</small></div></div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6"><div class="card border-0 shadow-sm"><div class="card-body"><small class="text-muted">Llegadas de hoy</small><div class="h4 mb-0">@Model.LlegadasHoy</div></div></div></div>
+    <div class="col-md-6"><div class="card border-0 shadow-sm"><div class="card-body"><small class="text-muted">Salidas pendientes hoy</small><div class="h4 mb-0">@Model.SalidasHoy</div></div></div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm"><div class="card-body">
+            <h2 class="h6">Ingresos de los últimos 7 días</h2>
+            <canvas id="graficoIngresos" height="110"></canvas>
+        </div></div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm"><div class="card-body">
+            <h2 class="h6">Top 5 servicios del mes</h2>
+            <table class="table mb-0">
+                @foreach (var s in Model.TopServicios)
+                {
+                    <tr><td>@s.Nombre <small class="text-muted">x@(s.Cantidad)</small></td><td class="text-end">@FormatoHelper.Colones(s.Monto)</td></tr>
+                }
+                @if (!Model.TopServicios.Any()) { <tr><td class="text-muted">Sin consumos este mes.</td></tr> }
+            </table>
+            <p class="text-muted small mt-3 mb-0">Huéspedes registrados: @Model.HuespedesRegistrados</p>
+        </div></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        // Ajax: load the chart data as JSON and draw the bar chart.
+        $(function () {
+            $.getJSON('@Url.Action("Datos")', function (datos) {
+                new Chart(document.getElementById('graficoIngresos'), {
+                    type: 'bar',
+                    data: { labels: datos.etiquetas, datasets: [{ label: 'Colones', data: datos.montos, backgroundColor: '#c9a227' }] },
+                    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+                });
+            });
+        });
+    </script>
+}
