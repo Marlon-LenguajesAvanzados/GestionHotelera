@@ -21,6 +21,8 @@ namespace GestionHotelera.Models.Data
         public DbSet<Estadia> Estadias { get; set; }
         public DbSet<Servicio> Servicios { get; set; }
         public DbSet<Consumo> Consumos { get; set; }
+        public DbSet<Factura> Facturas { get; set; }
+        public DbSet<Pago> Pagos { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -134,6 +136,40 @@ namespace GestionHotelera.Models.Data
                 .HasOne(c => c.UsuarioRegistro)
                 .WithMany()
                 .HasForeignKey(c => c.IdUsuarioRegistro)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Invoices (RF-12): one invoice per stay, unique number.
+            modelBuilder.Entity<Factura>().ToTable("Factura", t =>
+                t.HasCheckConstraint("CK_Factura_Estado", "[Estado] IN ('Pendiente', 'Pagada')"));
+            modelBuilder.Entity<Factura>().HasIndex(f => f.IdEstadia).IsUnique();
+            modelBuilder.Entity<Factura>().HasIndex(f => f.NumeroFactura).IsUnique();
+
+            modelBuilder.Entity<Factura>()
+                .HasOne(f => f.Estadia)
+                .WithMany()
+                .HasForeignKey(f => f.IdEstadia)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Factura>()
+                .HasOne(f => f.UsuarioEmision)
+                .WithMany()
+                .HasForeignKey(f => f.IdUsuarioEmision)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Payments (RF-13)
+            modelBuilder.Entity<Pago>().ToTable("Pago", t =>
+                t.HasCheckConstraint("CK_Pago_Monto", "[Monto] > 0"));
+
+            modelBuilder.Entity<Pago>()
+                .HasOne(p => p.Factura)
+                .WithMany(f => f.Pagos)
+                .HasForeignKey(p => p.IdFactura)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Pago>()
+                .HasOne(p => p.UsuarioRegistro)
+                .WithMany()
+                .HasForeignKey(p => p.IdUsuarioRegistro)
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Estadia>().ToTable("Estadia", t =>

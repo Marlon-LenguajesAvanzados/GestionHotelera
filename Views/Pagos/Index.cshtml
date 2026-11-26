@@ -1,0 +1,52 @@
+@using GestionHotelera.Helpers
+@using GestionHotelera.Models
+@model List<Pago>
+@{
+    ViewData["Title"] = "Pagos";
+    var metodoSel = ViewData["Metodo"] as string;
+}
+<div class="mb-4">
+    <small class="text-dorado text-uppercase">Facturación</small>
+    <h1 class="h3 mb-0">Pagos recibidos</h1>
+</div>
+
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-md-3"><input type="date" name="desde" value="@ViewData["Desde"]" class="form-control" /></div>
+    <div class="col-md-3"><input type="date" name="hasta" value="@ViewData["Hasta"]" class="form-control" /></div>
+    <div class="col-md-3">
+        <select name="metodo" class="form-select">
+            <option value="">Todos los métodos</option>
+            @foreach (var m in MetodosPago.Todos)
+            {
+                <option value="@m" selected="@(m == metodoSel)">@m</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3 d-grid"><button type="submit" class="btn btn-colibri">Filtrar</button></div>
+</form>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="tabla-colibri"><tr><th>Fecha</th><th>Factura</th><th>Huésped</th><th>Método</th><th>Referencia</th><th class="text-end">Monto</th></tr></thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4">No hay pagos en ese rango.</td></tr>
+                }
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td>@p.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td><a asp-controller="Facturas" asp-action="Detalle" asp-route-id="@p.IdFactura">@p.Factura.NumeroFactura</a></td>
+                        <td>@p.Factura.Estadia.Reserva.Huesped.Nombre @p.Factura.Estadia.Reserva.Huesped.Apellidos</td>
+                        <td>@p.Metodo</td>
+                        <td>@(p.Referencia ?? "—")</td>
+                        <td class="text-end fw-semibold">@FormatoHelper.Colones(p.Monto)</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot><tr><th colspan="5" class="text-end">Total</th><th class="text-end text-dorado">@FormatoHelper.Colones(Model.Sum(p => p.Monto))</th></tr></tfoot>
+        </table>
+    </div>
+</div>
