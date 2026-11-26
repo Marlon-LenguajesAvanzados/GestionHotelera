@@ -19,6 +19,7 @@ namespace GestionHotelera.Models.Data
         public DbSet<Huesped> Huespedes { get; set; }
         public DbSet<Reserva> Reservas { get; set; }
         public DbSet<Estadia> Estadias { get; set; }
+        public DbSet<Servicio> Servicios { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -100,6 +101,17 @@ namespace GestionHotelera.Models.Data
                 .WithMany()
                 .HasForeignKey(r => r.IdUsuarioRegistro)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // Additional services catalog (RF-10)
+            modelBuilder.Entity<Servicio>().ToTable("Servicio", t =>
+                t.HasCheckConstraint("CK_Servicio_Categoria", "[Categoria] IN (N'Restaurante', N'Bar', N'Lavandería', N'Spa', N'Transporte', N'Tours', N'Otro')"));
+            modelBuilder.Entity<Servicio>().HasIndex(s => s.Nombre).IsUnique();
+            modelBuilder.Entity<Servicio>().HasData(
+                new Servicio { IdServicio = 1, Nombre = "Desayuno buffet", Categoria = "Restaurante", Descripcion = "Desayuno típico e internacional", Precio = 8500, Activo = true },
+                new Servicio { IdServicio = 2, Nombre = "Lavado y planchado", Categoria = "Lavandería", Descripcion = "Por bolsa de ropa", Precio = 6000, Activo = true },
+                new Servicio { IdServicio = 3, Nombre = "Masaje relajante 60 min", Categoria = "Spa", Precio = 35000, Activo = true },
+                new Servicio { IdServicio = 4, Nombre = "Traslado al aeropuerto", Categoria = "Transporte", Precio = 25000, Activo = true },
+                new Servicio { IdServicio = 5, Nombre = "Tour a la catarata", Categoria = "Tours", Descripcion = "Guiado, medio día", Precio = 30000, Activo = true });
 
             modelBuilder.Entity<Estadia>().ToTable("Estadia", t =>
                 t.HasCheckConstraint("CK_Estadia_Fechas", "[FechaCheckOut] IS NULL OR [FechaCheckOut] >= [FechaCheckIn]"));

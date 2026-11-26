@@ -1,0 +1,41 @@
+@model GestionHotelera.Models.Servicio
+@{
+    var categorias = ViewData["Categorias"] as string[] ?? Array.Empty<string>();
+}
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Nombre" class="form-label"></label>
+        <input asp-for="Nombre" class="form-control" autocomplete="off" required placeholder="Ejemplo: Desayuno buffet" />
+        <span asp-validation-for="Nombre" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-3">
+        <label asp-for="Categoria" class="form-label"></label>
+        <select asp-for="Categoria" class="form-select" required>
+            <option value="">Seleccione...</option>
+            @foreach (var c in categorias)
+            {
+                <option value="@c">@c</option>
+            }
+        </select>
+        <span asp-validation-for="Categoria" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-3">
+        <label asp-for="Precio" class="form-label"></label>
+        <div class="input-group">
+            <span class="input-group-text">₡</span>
+            <input asp-for="Precio" type="number" min="100" step="1" class="form-control" required
+                   value="@(Model.Precio > 0 ? Model.Precio.ToString("0", System.Globalization.CultureInfo.InvariantCulture) : "")" />
+        </div>
+        <span asp-validation-for="Precio" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Descripcion" class="form-label"></label>
+        <textarea asp-for="Descripcion" class="form-control" rows="2"></textarea>
+        <span asp-validation-for="Descripcion" class="text-danger small"></span>
+    </div>
+</div>
