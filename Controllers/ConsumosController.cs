@@ -7,9 +7,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GestionHotelera.Controllers
 {
-    /// <summary>
-    /// Charges additional services to open stays (RF-11). Charges are added and removed with Ajax.
-    /// </summary>
     [ValidarPermiso]
     public class ConsumosController : Controller
     {
@@ -20,14 +17,10 @@ namespace GestionHotelera.Controllers
             _context = context;
         }
 
-        /// <summary>
-        /// Shows the open stays and, if one is selected, its charges.
-        /// </summary>
         public async Task<IActionResult> Index(int? idEstadia)
         {
             var modelo = new ConsumosIndexViewModel
             {
-                // Only open stays (no check-out yet) can receive charges.
                 EstadiasAbiertas = await _context.Estadias
                     .AsNoTracking()
                     .Include(e => e.Reserva).ThenInclude(r => r.Huesped)
@@ -54,9 +47,6 @@ namespace GestionHotelera.Controllers
             return View(modelo);
         }
 
-        /// <summary>
-        /// Ajax: registers a charge and returns the refreshed list partial.
-        /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Registrar(int idEstadia, int idServicio, int cantidad)
@@ -89,9 +79,6 @@ namespace GestionHotelera.Controllers
             return PartialView("_ListaConsumos", await ObtenerConsumosAsync(idEstadia));
         }
 
-        /// <summary>
-        /// Ajax: removes a charge (only while the stay is still open).
-        /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Eliminar(int id)
@@ -113,9 +100,6 @@ namespace GestionHotelera.Controllers
             return PartialView("_ListaConsumos", await ObtenerConsumosAsync(idEstadia));
         }
 
-        /// <summary>
-        /// LINQ query with the charges of a stay, newest first.
-        /// </summary>
         private Task<List<Consumo>> ObtenerConsumosAsync(int idEstadia)
         {
             return _context.Consumos

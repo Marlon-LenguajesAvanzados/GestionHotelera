@@ -7,9 +7,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GestionHotelera.Controllers
 {
-    /// <summary>
-    /// Additional services catalog: create, read, update, activate/deactivate and delete (RF-10).
-    /// </summary>
     [ValidarPermiso]
     public class ServiciosController : Controller
     {
@@ -20,9 +17,6 @@ namespace GestionHotelera.Controllers
             _context = context;
         }
 
-        /// <summary>
-        /// Lists services with optional text search, category filter and status filter (LINQ).
-        /// </summary>
         public async Task<IActionResult> Index(string? buscar, string? categoria, string? estado)
         {
             var consulta = _context.Servicios.AsNoTracking().AsQueryable();
@@ -125,9 +119,6 @@ namespace GestionHotelera.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        /// <summary>
-        /// Toggles the service status. Inactive services cannot be charged to a stay.
-        /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CambiarEstado(int id)
@@ -153,7 +144,6 @@ namespace GestionHotelera.Controllers
             if (servicio == null)
                 return NotFound();
 
-            // A service already charged to a stay must be deactivated instead of deleted.
             if (await _context.Consumos.AnyAsync(c => c.IdServicio == id))
             {
                 TempData["Error"] = $"No se puede eliminar {servicio.Nombre} porque ya tiene consumos registrados. Desactívelo en su lugar.";
@@ -167,9 +157,6 @@ namespace GestionHotelera.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        /// <summary>
-        /// Trims text fields and turns empty optional fields into null.
-        /// </summary>
         private static void Normalizar(Servicio servicio)
         {
             servicio.Nombre = servicio.Nombre?.Trim() ?? string.Empty;
@@ -177,9 +164,6 @@ namespace GestionHotelera.Controllers
             servicio.Descripcion = string.IsNullOrWhiteSpace(servicio.Descripcion) ? null : servicio.Descripcion.Trim();
         }
 
-        /// <summary>
-        /// Business rules: valid category, name with letters, and unique name.
-        /// </summary>
         private async Task ValidarAsync(Servicio servicio)
         {
             if (!CategoriasServicio.Todas.Contains(servicio.Categoria))

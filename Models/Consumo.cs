@@ -4,10 +4,6 @@ using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace GestionHotelera.Models
 {
-    /// <summary>
-    /// A service charged to an open stay (RF-11). The unit price is copied from the
-    /// service at the moment of the charge, so later price changes do not alter it.
-    /// </summary>
     public class Consumo
     {
         [Key]

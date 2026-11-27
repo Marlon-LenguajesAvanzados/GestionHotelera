@@ -3,21 +3,13 @@ using CoreWCF;
 
 namespace GestionHotelera.Services
 {
-    /// <summary>
-    /// WCF contract of the billing service. Exposed as a SOAP endpoint at
-    /// /Services/FacturacionService.svc (WSDL: add ?wsdl) and also used by FacturasController.
-    /// </summary>
     [ServiceContract(Namespace = "http://colibridorado.cr/facturacion")]
     public interface IFacturacionService
     {
-        /// <summary>Calculates the invoice amounts of a stay without saving anything.</summary>
         [OperationContract]
         CalculoFactura CalcularFactura(int idEstadia);
     }
 
-    /// <summary>
-    /// Result of the invoice calculation, serialized by WCF.
-    /// </summary>
     [DataContract]
     public class CalculoFactura
     {

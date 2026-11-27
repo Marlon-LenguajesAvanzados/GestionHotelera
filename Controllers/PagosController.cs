@@ -6,10 +6,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GestionHotelera.Controllers
 {
-    /// <summary>
-    /// Payments (RF-13): registers payments to invoices and lists them by date range and method.
-    /// When the balance reaches zero the invoice becomes "Pagada" and the check-out is allowed.
-    /// </summary>
     [ValidarPermiso]
     public class PagosController : Controller
     {
@@ -70,7 +66,6 @@ namespace GestionHotelera.Controllers
             if (pago.Monto > factura.Saldo)
                 ModelState.AddModelError(nameof(pago.Monto), $"El monto no puede ser mayor al saldo ({FormatoHelper.Colones(factura.Saldo)})");
 
-            // Card, transfer and SINPE need a voucher number.
             if (pago.Metodo != "Efectivo" && string.IsNullOrWhiteSpace(pago.Referencia))
                 ModelState.AddModelError(nameof(pago.Referencia), "Indique el número de comprobante");
 

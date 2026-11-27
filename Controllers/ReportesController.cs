@@ -6,9 +6,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GestionHotelera.Controllers
 {
-    /// <summary>
-    /// Management reports built with LINQ: occupancy (RF-14) and income (RF-15) by date range.
-    /// </summary>
     [ValidarPermiso]
     public class ReportesController : Controller
     {
@@ -24,9 +21,6 @@ namespace GestionHotelera.Controllers
             return View();
         }
 
-        /// <summary>
-        /// Occupancy: occupied nights vs available nights, grouped by room type.
-        /// </summary>
         public async Task<IActionResult> Ocupacion(DateTime? desde, DateTime? hasta)
         {
             var (inicio, fin) = Rango(desde, hasta);
@@ -40,7 +34,6 @@ namespace GestionHotelera.Controllers
 
             var totalHabitaciones = await _context.Habitaciones.CountAsync(h => h.Activo);
 
-            // Reservations that overlap the range (cancelled ones excluded).
             var reservas = await _context.Reservas
                 .AsNoTracking()
                 .Include(r => r.Habitacion).ThenInclude(h => h.TipoHabitacion)
@@ -48,7 +41,6 @@ namespace GestionHotelera.Controllers
                     && r.FechaEntrada < finExclusivo && r.FechaSalida > inicio)
                 .ToListAsync();
 
-            // Nights of each reservation that fall inside the range.
             var filas = reservas
                 .Select(r => new
                 {
@@ -79,9 +71,6 @@ namespace GestionHotelera.Controllers
             });
         }
 
-        /// <summary>
-        /// Income: collected payments by method, invoiced amounts by concept and top services.
-        /// </summary>
         public async Task<IActionResult> Ingresos(DateTime? desde, DateTime? hasta)
         {
             var (inicio, fin) = Rango(desde, hasta);
@@ -125,7 +114,6 @@ namespace GestionHotelera.Controllers
             return View(modelo);
         }
 
-        /// <summary>Default range: first day of the current month to today.</summary>
         private static (DateTime, DateTime) Rango(DateTime? desde, DateTime? hasta)
         {
             var hoy = DateTime.Today;
