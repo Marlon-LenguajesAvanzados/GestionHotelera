@@ -4,10 +4,6 @@ using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace GestionHotelera.Models
 {
-    /// <summary>
-    /// Invoice of a stay (RF-12). Amounts are calculated by the WCF billing service
-    /// and stored so the invoice never changes after it is issued.
-    /// </summary>
     public class Factura
     {
         [Key]

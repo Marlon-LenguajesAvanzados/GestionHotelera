@@ -29,7 +29,6 @@ namespace GestionHotelera
             builder.Services.AddScoped<PermisoService>();
             builder.Services.AddScoped<ReservaService>();
 
-            // WCF billing service (CoreWCF): used by controllers and exposed as a SOAP endpoint.
             builder.Services.AddScoped<FacturacionService>();
             builder.Services.AddScoped<IFacturacionService>(sp => sp.GetRequiredService<FacturacionService>());
             builder.Services.AddServiceModelServices();
@@ -59,7 +58,6 @@ namespace GestionHotelera
             app.UseAuthentication();
             app.UseAuthorization();
 
-            // SOAP endpoint of the WCF service. WSDL: /Services/FacturacionService.svc?wsdl
             app.UseServiceModel(servicio =>
             {
                 servicio.AddService<FacturacionService>();

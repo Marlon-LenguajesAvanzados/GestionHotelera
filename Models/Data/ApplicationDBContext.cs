@@ -105,7 +105,6 @@ namespace GestionHotelera.Models.Data
                 .HasForeignKey(r => r.IdUsuarioRegistro)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Additional services catalog (RF-10)
             modelBuilder.Entity<Servicio>().ToTable("Servicio", t =>
                 t.HasCheckConstraint("CK_Servicio_Categoria", "[Categoria] IN (N'Restaurante', N'Bar', N'Lavandería', N'Spa', N'Transporte', N'Tours', N'Otro')"));
             modelBuilder.Entity<Servicio>().HasIndex(s => s.Nombre).IsUnique();
@@ -116,7 +115,6 @@ namespace GestionHotelera.Models.Data
                 new Servicio { IdServicio = 4, Nombre = "Traslado al aeropuerto", Categoria = "Transporte", Precio = 25000, Activo = true },
                 new Servicio { IdServicio = 5, Nombre = "Tour a la catarata", Categoria = "Tours", Descripcion = "Guiado, medio día", Precio = 30000, Activo = true });
 
-            // Charges of services to a stay (RF-11)
             modelBuilder.Entity<Consumo>().ToTable("Consumo", t =>
                 t.HasCheckConstraint("CK_Consumo_Cantidad", "[Cantidad] > 0"));
 
@@ -138,7 +136,6 @@ namespace GestionHotelera.Models.Data
                 .HasForeignKey(c => c.IdUsuarioRegistro)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Invoices (RF-12): one invoice per stay, unique number.
             modelBuilder.Entity<Factura>().ToTable("Factura", t =>
                 t.HasCheckConstraint("CK_Factura_Estado", "[Estado] IN ('Pendiente', 'Pagada')"));
             modelBuilder.Entity<Factura>().HasIndex(f => f.IdEstadia).IsUnique();
@@ -156,7 +153,6 @@ namespace GestionHotelera.Models.Data
                 .HasForeignKey(f => f.IdUsuarioEmision)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Payments (RF-13)
             modelBuilder.Entity<Pago>().ToTable("Pago", t =>
                 t.HasCheckConstraint("CK_Pago_Monto", "[Monto] > 0"));
 

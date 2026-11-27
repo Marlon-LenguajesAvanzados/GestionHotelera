@@ -7,10 +7,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GestionHotelera.Controllers
 {
-    /// <summary>
-    /// Management dashboard (RF-16): income KPIs, pending invoices, occupancy and a 7-day income chart.
-    /// The chart data is loaded with Ajax from the Datos action.
-    /// </summary>
     [ValidarPermiso]
     public class DashboardController : Controller
     {
@@ -42,7 +38,6 @@ namespace GestionHotelera.Controllers
                 HabitacionesOcupadas = await _context.Estadias.CountAsync(e => e.FechaCheckOut == null),
                 HuespedesRegistrados = await _context.Huespedes.CountAsync(),
 
-                // Today's arrivals (confirmed reservations starting today) and departures (open stays ending today or before).
                 LlegadasHoy = await _context.Reservas.CountAsync(r => r.Estado == EstadosReserva.Confirmada && r.FechaEntrada == hoy),
                 SalidasHoy = await _context.Estadias.CountAsync(e => e.FechaCheckOut == null && e.Reserva.FechaSalida <= hoy),
 
@@ -59,9 +54,6 @@ namespace GestionHotelera.Controllers
             return View(modelo);
         }
 
-        /// <summary>
-        /// Ajax (JSON): income collected per day for the last 7 days, used by the chart.
-        /// </summary>
         [HttpGet]
         public async Task<IActionResult> Datos()
         {

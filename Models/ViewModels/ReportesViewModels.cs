@@ -1,6 +1,5 @@
 namespace GestionHotelera.Models.ViewModels
 {
-    /// <summary>Occupancy report (RF-14) for a date range.</summary>
     public class ReporteOcupacionViewModel
     {
         public DateTime Desde { get; set; }
@@ -20,7 +19,6 @@ namespace GestionHotelera.Models.ViewModels
         public decimal Hospedaje { get; set; }
     }
 
-    /// <summary>Income report (RF-15) for a date range.</summary>
     public class ReporteIngresosViewModel
     {
         public DateTime Desde { get; set; }
@@ -42,7 +40,6 @@ namespace GestionHotelera.Models.ViewModels
         public decimal Monto { get; set; }
     }
 
-    /// <summary>Management dashboard indicators (RF-16).</summary>
     public class DashboardViewModel
     {
         public decimal IngresosHoy { get; set; }

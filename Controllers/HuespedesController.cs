@@ -8,10 +8,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GestionHotelera.Controllers
 {
-    /// <summary>
-    /// Guest management: create, read, update, activate/deactivate, delete (RF-08)
-    /// and the stay history of each guest (RF-09).
-    /// </summary>
     [ValidarPermiso]
     public class HuespedesController : Controller
     {
@@ -25,9 +21,6 @@ namespace GestionHotelera.Controllers
             _context = context;
         }
 
-        /// <summary>
-        /// Lists guests, optionally filtered by text (name, last name or ID number) and by status.
-        /// </summary>
         public async Task<IActionResult> Index(string? buscar, string? estado)
         {
             var consulta = _context.Huespedes.AsNoTracking().AsQueryable();
@@ -118,7 +111,6 @@ namespace GestionHotelera.Controllers
                 return View(datos);
             }
 
-            // Only editable fields are copied; registration date and status are kept.
             existente.TipoIdentificacion = datos.TipoIdentificacion;
             existente.Identificacion = datos.Identificacion;
             existente.Nombre = datos.Nombre;
@@ -133,9 +125,6 @@ namespace GestionHotelera.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        /// <summary>
-        /// Toggles the guest status. A guest with an active reservation cannot be deactivated.
-        /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CambiarEstado(int id)
@@ -161,9 +150,6 @@ namespace GestionHotelera.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        /// <summary>
-        /// Deletes a guest only when it has no reservations, so history is never lost.
-        /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Eliminar(int id)
@@ -186,9 +172,6 @@ namespace GestionHotelera.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        /// <summary>
-        /// Shows every reservation of the guest together with its stay (check-in / check-out), if any.
-        /// </summary>
         [HttpGet]
         public async Task<IActionResult> Historial(int id)
         {
@@ -231,9 +214,6 @@ namespace GestionHotelera.Controllers
                 .AnyAsync(r => r.IdHuesped == idHuesped && EstadosReserva.Activas.Contains(r.Estado));
         }
 
-        /// <summary>
-        /// Trims text fields and turns empty optional fields into null.
-        /// </summary>
         private static void NormalizarDatos(Huesped huesped)
         {
             huesped.Identificacion = huesped.Identificacion?.Trim().ToUpperInvariant() ?? string.Empty;
@@ -244,15 +224,11 @@ namespace GestionHotelera.Controllers
             huesped.Nacionalidad = string.IsNullOrWhiteSpace(huesped.Nacionalidad) ? null : huesped.Nacionalidad.Trim();
         }
 
-        /// <summary>
-        /// Business rules not covered by data annotations: valid ID type, ID format and unique ID.
-        /// </summary>
         private async Task ValidarHuespedAsync(Huesped huesped)
         {
             if (!TiposIdentificacion.Todos.Contains(huesped.TipoIdentificacion))
                 ModelState.AddModelError(nameof(huesped.TipoIdentificacion), "Seleccione un tipo de identificación válido");
 
-            // Costa Rican ID card: 9 digits. DIMEX: 11 or 12 digits.
             if (huesped.TipoIdentificacion == TiposIdentificacion.Cedula
                 && !(huesped.Identificacion.Length == 9 && huesped.Identificacion.All(char.IsDigit)))
                 ModelState.AddModelError(nameof(huesped.Identificacion), "La cédula debe tener 9 dígitos, sin guiones");
@@ -261,19 +237,16 @@ namespace GestionHotelera.Controllers
                 && !(huesped.Identificacion.Length is 11 or 12 && huesped.Identificacion.All(char.IsDigit)))
                 ModelState.AddModelError(nameof(huesped.Identificacion), "El DIMEX debe tener 11 o 12 dígitos");
 
-            // Names and nationality: letters (with accents) and spaces only, required.
             ValidarSoloLetras(huesped.Nombre, nameof(huesped.Nombre), "El nombre");
             ValidarSoloLetras(huesped.Apellidos, nameof(huesped.Apellidos), "Los apellidos");
             ValidarSoloLetras(huesped.Nacionalidad, nameof(huesped.Nacionalidad), "La nacionalidad");
 
-            // Phone: required, digits with optional +, spaces or hyphens, 8 to 15 digits.
             if (string.IsNullOrWhiteSpace(huesped.Telefono))
                 ModelState.AddModelError(nameof(huesped.Telefono), "El teléfono es obligatorio");
             else if (!Regex.IsMatch(huesped.Telefono, @"^\+?[0-9][0-9 \-]*$")
                      || huesped.Telefono.Count(char.IsDigit) is < 8 or > 15)
                 ModelState.AddModelError(nameof(huesped.Telefono), "Solo números (8 a 15 dígitos), puede llevar + y guiones");
 
-            // Email: required.
             if (string.IsNullOrWhiteSpace(huesped.Correo))
                 ModelState.AddModelError(nameof(huesped.Correo), "El correo es obligatorio");
 
@@ -282,9 +255,6 @@ namespace GestionHotelera.Controllers
                 ModelState.AddModelError(nameof(huesped.Identificacion), "Ya existe un huésped con esa identificación");
         }
 
-        /// <summary>
-        /// Adds a model error when the value is empty or contains anything other than letters and spaces.
-        /// </summary>
         private void ValidarSoloLetras(string? valor, string campo, string etiqueta)
         {
             if (string.IsNullOrWhiteSpace(valor))

@@ -46,7 +46,6 @@
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script>
-        // Ajax: load the chart data as JSON and draw the bar chart.
         $(function () {
             $.getJSON('@Url.Action("Datos")', function (datos) {
                 new Chart(document.getElementById('graficoIngresos'), {

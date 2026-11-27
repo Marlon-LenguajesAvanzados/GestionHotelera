@@ -7,10 +7,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GestionHotelera.Controllers
 {
-    /// <summary>
-    /// Invoices (RF-12): lists invoices, previews and issues the invoice of an open stay
-    /// using the WCF billing service, and shows the invoice detail.
-    /// </summary>
     [ValidarPermiso]
     public class FacturasController : Controller
     {
@@ -23,9 +19,6 @@ namespace GestionHotelera.Controllers
             _facturacion = facturacion;
         }
 
-        /// <summary>
-        /// Invoice list with status filter, plus open stays still without invoice.
-        /// </summary>
         public async Task<IActionResult> Index(string? estado)
         {
             var consulta = _context.Facturas
@@ -50,9 +43,6 @@ namespace GestionHotelera.Controllers
             return View(await consulta.OrderByDescending(f => f.FechaEmision).ToListAsync());
         }
 
-        /// <summary>
-        /// Preview of the invoice calculated by the WCF service.
-        /// </summary>
         [HttpGet]
         public async Task<IActionResult> Generar(int idEstadia)
         {
@@ -70,9 +60,6 @@ namespace GestionHotelera.Controllers
             return View(calculo);
         }
 
-        /// <summary>
-        /// Issues (saves) the invoice. Amounts are recalculated by the service, never taken from the form.
-        /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Generar(int idEstadia, bool confirmar)
@@ -110,7 +97,6 @@ namespace GestionHotelera.Controllers
             _context.Facturas.Add(factura);
             await _context.SaveChangesAsync();
 
-            // Consecutive number based on the generated id, e.g. F-000001.
             factura.NumeroFactura = $"F-{factura.IdFactura:D6}";
             await _context.SaveChangesAsync();
 
@@ -118,9 +104,6 @@ namespace GestionHotelera.Controllers
             return RedirectToAction(nameof(Detalle), new { id = factura.IdFactura });
         }
 
-        /// <summary>
-        /// Invoice detail with its consumption lines and payments.
-        /// </summary>
         public async Task<IActionResult> Detalle(int id)
         {
             var factura = await _context.Facturas

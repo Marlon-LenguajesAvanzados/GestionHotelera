@@ -168,7 +168,6 @@ namespace GestionHotelera.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            // Billing rule (RF-12/13): check-out requires a paid invoice.
             var facturaPagada = await _context.Facturas.AnyAsync(f => f.IdEstadia == id && f.Estado == EstadosFactura.Pagada);
             if (!facturaPagada)
             {

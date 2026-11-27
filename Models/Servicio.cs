@@ -3,10 +3,6 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace GestionHotelera.Models
 {
-    /// <summary>
-    /// Additional service the hotel sells to guests (restaurant, laundry, spa...). RF-10.
-    /// Consumptions (RF-11) will reference this table.
-    /// </summary>
     public class Servicio
     {
         [Key]
@@ -36,9 +32,6 @@ namespace GestionHotelera.Models
         public bool Activo { get; set; } = true;
     }
 
-    /// <summary>
-    /// Allowed service categories (also enforced by a CHECK constraint in the database).
-    /// </summary>
     public static class CategoriasServicio
     {
         public static readonly string[] Todas = { "Restaurante", "Bar", "Lavandería", "Spa", "Transporte", "Tours", "Otro" };

@@ -3,12 +3,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GestionHotelera.Services
 {
-    /// <summary>
-    /// WCF billing service implementation: lodging (nights x rate) + consumptions + 13% VAT (IVA).
-    /// </summary>
     public class FacturacionService : IFacturacionService
     {
-        /// <summary>Costa Rica VAT rate.</summary>
         public const decimal TasaIva = 0.13m;
 
         private readonly ApplicationDBContext _context;
@@ -29,7 +25,6 @@ namespace GestionHotelera.Services
             if (estadia == null)
                 return new CalculoFactura { Exito = false, Mensaje = "La estadía no existe." };
 
-            // LINQ: charges of the stay grouped as invoice lines.
             var lineas = _context.Consumos
                 .AsNoTracking()
                 .Where(c => c.IdEstadia == idEstadia)

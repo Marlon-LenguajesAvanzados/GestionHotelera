@@ -4,9 +4,6 @@ using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace GestionHotelera.Models
 {
-    /// <summary>
-    /// Payment applied to an invoice (RF-13). An invoice can receive several partial payments.
-    /// </summary>
     public class Pago
     {
         [Key]
