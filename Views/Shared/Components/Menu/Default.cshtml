@@ -1,0 +1,46 @@
+﻿@model IEnumerable<GestionHotelera.Models.OpcionMenu>
+@{
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
+    var accion = ViewContext.RouteData.Values["action"]?.ToString();
+    var opciones = Model.ToList();
+
+    var activa = opciones.FirstOrDefault(o => o.Controlador == controlador && o.Accion == accion)
+        ?? opciones.FirstOrDefault(o => o.Controlador == controlador && o.Accion == "Index")
+        ?? opciones.FirstOrDefault(o => o.Controlador == controlador);
+
+    var iconos = new Dictionary<string, string>
+    {
+        ["Usuarios/Index"] = "bi-people",
+        ["Roles/Index"] = "bi-shield-lock",
+        ["TiposHabitacion/Index"] = "bi-grid-3x2-gap",
+        ["Habitaciones/Index"] = "bi-door-closed",
+        ["Reservas/Disponibilidad"] = "bi-calendar-check",
+        ["Reservas/Index"] = "bi-journal-text",
+        ["Estadias/Index"] = "bi-key",
+        ["Huespedes/Index"] = "bi-person-vcard",
+        ["Consumos/Index"] = "bi-cup-hot",
+        ["Servicios/Index"] = "bi-bell",
+        ["Facturas/Index"] = "bi-receipt",
+        ["Pagos/Index"] = "bi-credit-card",
+        ["Reportes/Index"] = "bi-bar-chart",
+        ["Dashboard/Index"] = "bi-speedometer2"
+    };
+}
+<a asp-controller="Home" asp-action="Index" class="menu-enlace @(controlador == "Home" && accion == "Index" ? "activo" : string.Empty)">
+    <i class="bi bi-house"></i>
+    <span>Inicio</span>
+</a>
+
+@foreach (var grupo in opciones.GroupBy(o => o.Modulo).OrderBy(g => g.Min(o => o.Orden)))
+{
+    <div class="menu-grupo">@grupo.Key</div>
+
+    @foreach (var opcion in grupo.OrderBy(o => o.Orden))
+    {
+        var icono = iconos.TryGetValue($"{opcion.Controlador}/{opcion.Accion}", out var valor) ? valor : "bi-dot";
+        <a asp-controller="@opcion.Controlador" asp-action="@opcion.Accion" class="menu-enlace @(opcion == activa ? "activo" : string.Empty)">
+            <i class="bi @icono"></i>
+            <span>@opcion.Nombre</span>
+        </a>
+    }
+}

@@ -1,0 +1,114 @@
+@model List<GestionHotelera.Models.Huesped>
+@{
+    ViewData["Title"] = "Huéspedes";
+    var buscar = ViewData["Buscar"] as string;
+    var estado = ViewData["Estado"] as string;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <small class="text-dorado text-uppercase">Huéspedes</small>
+        <h1 class="h3 mb-0">Huéspedes</h1>
+    </div>
+    <a asp-action="Crear" class="btn btn-colibri">Nuevo huésped</a>
+</div>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Mensaje"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+<form asp-action="Index" method="get" class="mb-3">
+    <div class="row g-2">
+        <div class="col-md-7">
+            <input type="text" name="buscar" value="@buscar" class="form-control" placeholder="Buscar por nombre, apellidos o identificación" />
+        </div>
+        <div class="col-md-3">
+            <select name="estado" class="form-select">
+                <option value="">Todos los estados</option>
+                <option value="activos" selected="@(estado == "activos")">Activos</option>
+                <option value="inactivos" selected="@(estado == "inactivos")">Inactivos</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-colibri flex-fill">Buscar</button>
+            @if (!string.IsNullOrWhiteSpace(buscar) || !string.IsNullOrWhiteSpace(estado))
+            {
+                <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+            }
+        </div>
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="tabla-colibri">
+                <tr>
+                    <th>Identificación</th>
+                    <th>Nombre</th>
+                    <th>Contacto</th>
+                    <th>Nacionalidad</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">No se encontraron huéspedes.</td>
+                    </tr>
+                }
+                @foreach (var huesped in Model)
+                {
+                    <tr class="@(huesped.Activo ? "" : "fila-inactiva")">
+                        <td>
+                            <small class="text-muted d-block">@huesped.TipoIdentificacion</small>
+                            @huesped.Identificacion
+                        </td>
+                        <td class="fw-semibold">@huesped.NombreCompleto</td>
+                        <td>
+                            <div>@(huesped.Telefono ?? "—")</div>
+                            <small class="text-muted">@(huesped.Correo ?? "")</small>
+                        </td>
+                        <td>@(huesped.Nacionalidad ?? "—")</td>
+                        <td>
+                            @if (huesped.Activo)
+                            {
+                                <span class="badge bg-success">Activo</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactivo</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Historial" asp-route-id="@huesped.IdHuesped" class="btn btn-sm btn-outline-primary">Historial</a>
+                            <a asp-action="Editar" asp-route-id="@huesped.IdHuesped" class="btn btn-sm btn-outline-secondary">Editar</a>
+                            <form asp-action="CambiarEstado" asp-route-id="@huesped.IdHuesped" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm @(huesped.Activo ? "btn-outline-warning" : "btn-outline-success")">
+                                    @(huesped.Activo ? "Desactivar" : "Activar")
+                                </button>
+                            </form>
+                            <form asp-action="Eliminar" asp-route-id="@huesped.IdHuesped" method="post" class="d-inline"
+                                  onsubmit="return confirm('¿Desea eliminar al huésped @huesped.NombreCompleto?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,8 +1,145 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@using GestionHotelera.Helpers
+@model GestionHotelera.Models.ViewModels.InicioViewModel
+@{
+    ViewData["Title"] = "Inicio";
+    var culturaCR = new System.Globalization.CultureInfo("es-CR");
+    var hoy = DateTime.Today;
+    var hora = DateTime.Now.Hour;
+    var saludo = hora < 12 ? "Buenos días" : hora < 19 ? "Buenas tardes" : "Buenas noches";
+    var nombre = User.FindFirst("NombreCompleto")?.Value ?? User.Identity?.Name ?? string.Empty;
+    var primerNombre = nombre.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? nombre;
+    var ocupadas = Model.Cantidad(EstadosHabitacion.Ocupada);
 }
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <h1 class="h3 mb-1">@saludo, @primerNombre</h1>
+        <p class="text-muted mb-0">Así está el hotel hoy.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        @if (Model.PuedeRecepcion)
+        {
+            <a asp-controller="Estadias" asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-key me-1"></i> Recepción
+            </a>
+        }
+        @if (Model.PuedeReservar)
+        {
+            <a asp-controller="Reservas" asp-action="Disponibilidad" class="btn btn-colibri">
+                <i class="bi bi-plus-lg me-1"></i> Nueva reserva
+            </a>
+        }
+    </div>
+</div>
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="kpi-etiqueta">Ocupación</div>
+                <div class="kpi-valor">@Model.PorcentajeOcupacion %</div>
+                <div class="barra-ocupacion"><span style="width: @Model.PorcentajeOcupacion%"></span></div>
+                <div class="kpi-detalle">@ocupadas de @Model.TotalHabitaciones habitaciones</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="kpi-etiqueta">Llegadas</div>
+                <div class="kpi-valor">@Model.LlegadasPendientes</div>
+                <div class="kpi-detalle">pendientes de check-in</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="kpi-etiqueta">Salidas</div>
+                <div class="kpi-valor">@Model.SalidasPendientes</div>
+                <div class="kpi-detalle">@Model.HuespedesEnCasa @(Model.HuespedesEnCasa == 1 ? "habitación" : "habitaciones") con huésped</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="kpi-etiqueta">Por preparar</div>
+                <div class="kpi-valor">@Model.Cantidad(EstadosHabitacion.Limpieza)</div>
+                <div class="kpi-detalle">en limpieza · @Model.Cantidad(EstadosHabitacion.Mantenimiento) en mantenimiento</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    @if (Model.PuedeReservar)
+    {
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-baseline mb-2">
+                        <div>
+                            <h2 class="h5 mb-0">Próximas llegadas</h2>
+                            <small class="text-muted">Siguientes 7 días</small>
+                        </div>
+                        <a asp-controller="Reservas" asp-action="Index" class="small">Ver todas</a>
+                    </div>
+
+                    @if (!Model.ProximasLlegadas.Any())
+                    {
+                        <p class="text-muted mb-0 mt-3">No hay llegadas programadas para esta semana.</p>
+                    }
+                    else
+                    {
+                        <div class="lista-llegadas">
+                            @foreach (var reserva in Model.ProximasLlegadas)
+                            {
+                                var cuando = reserva.FechaEntrada == hoy ? "Hoy"
+                                    : reserva.FechaEntrada == hoy.AddDays(1) ? "Mañana"
+                                    : reserva.FechaEntrada.ToString("dddd", culturaCR);
+                                <a asp-controller="Reservas" asp-action="Detalle" asp-route-id="@reserva.IdReserva" class="fila-llegada">
+                                    <div class="fecha-llegada">
+                                        <div class="dia">@reserva.FechaEntrada.Day</div>
+                                        <div class="mes">@reserva.FechaEntrada.ToString("MMM", culturaCR).TrimEnd('.')</div>
+                                    </div>
+                                    <div class="flex-grow-1 overflow-hidden">
+                                        <div class="fw-semibold text-truncate">@reserva.Huesped.NombreCompleto</div>
+                                        <div class="text-muted small text-truncate">
+                                            Hab. @reserva.Habitacion.Numero · @reserva.Habitacion.TipoHabitacion.Nombre · @reserva.Noches @(reserva.Noches == 1 ? "noche" : "noches")
+                                        </div>
+                                    </div>
+                                    <span class="cuando-llegada">@cuando</span>
+                                </a>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="@(Model.PuedeReservar ? "col-lg-4" : "col-12")">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-baseline mb-3">
+                    <h2 class="h5 mb-0">Habitaciones</h2>
+                    @if (Model.PuedeVerHabitaciones)
+                    {
+                        <a asp-controller="Habitaciones" asp-action="Mapa" class="small">Ver mapa</a>
+                    }
+                </div>
+                @foreach (var estado in EstadosHabitacion.Todos)
+                {
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                        <span class="badge badge-estado @EstadosHabitacion.ClaseCss(estado)">@estado</span>
+                        <span class="fw-semibold">@Model.Cantidad(estado)</span>
+                    </div>
+                }
+                <div class="d-flex justify-content-between pt-2 text-muted small">
+                    <span>Total activas</span>
+                    <span>@Model.TotalHabitaciones</span>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

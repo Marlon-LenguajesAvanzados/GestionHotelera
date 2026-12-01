@@ -1,0 +1,54 @@
+@model GestionHotelera.Models.Huesped
+@{
+    var tipos = ViewData["TiposIdentificacion"] as string[] ?? Array.Empty<string>();
+}
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="TipoIdentificacion" class="form-label"></label>
+        <select asp-for="TipoIdentificacion" class="form-select">
+            @foreach (var tipo in tipos)
+            {
+                <option value="@tipo">@tipo</option>
+            }
+        </select>
+        <span asp-validation-for="TipoIdentificacion" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-8">
+        <label asp-for="Identificacion" class="form-label"></label>
+        <input asp-for="Identificacion" class="form-control" autocomplete="off" placeholder="Ejemplo: 112340567" />
+        <span asp-validation-for="Identificacion" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Nombre" class="form-label"></label>
+        <input asp-for="Nombre" class="form-control" autocomplete="off" required pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+" title="Solo letras y espacios" />
+        <span asp-validation-for="Nombre" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Apellidos" class="form-label"></label>
+        <input asp-for="Apellidos" class="form-control" autocomplete="off" required pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+" title="Solo letras y espacios" />
+        <span asp-validation-for="Apellidos" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Telefono" class="form-label"></label>
+        <input asp-for="Telefono" class="form-control" placeholder="8888-1234" required pattern="\+?[0-9][0-9 \-]{7,19}" title="Solo números, + y guiones" />
+        <span asp-validation-for="Telefono" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Correo" class="form-label"></label>
+        <input asp-for="Correo" type="email" class="form-control" placeholder="nombre@correo.com" required />
+        <span asp-validation-for="Correo" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Nacionalidad" class="form-label"></label>
+        <input asp-for="Nacionalidad" class="form-control" placeholder="Costarricense" required pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+" title="Solo letras y espacios" />
+        <span asp-validation-for="Nacionalidad" class="text-danger small"></span>
+    </div>
+</div>

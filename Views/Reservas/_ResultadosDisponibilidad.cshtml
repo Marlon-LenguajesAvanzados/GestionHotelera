@@ -1,0 +1,67 @@
+﻿@using GestionHotelera.Helpers
+@model GestionHotelera.Models.ViewModels.DisponibilidadViewModel
+
+@if (Model.Error != null)
+{
+    <div class="alert alert-warning">@Model.Error</div>
+}
+else if (!Model.Habitaciones.Any())
+{
+    <div class="alert alert-light border text-center py-4">
+        No hay habitaciones disponibles del @Model.Entrada.ToString("dd/MM/yyyy") al @Model.Salida.ToString("dd/MM/yyyy") para @Model.Personas @(Model.Personas == 1 ? "persona" : "personas").
+    </div>
+}
+else
+{
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <div>
+            <strong>@Model.Habitaciones.Count @(Model.Habitaciones.Count == 1 ? "habitación disponible" : "habitaciones disponibles")</strong>
+            <span class="text-muted">
+                · del @Model.Entrada.ToString("dd/MM/yyyy") al @Model.Salida.ToString("dd/MM/yyyy")
+                · @Model.Noches @(Model.Noches == 1 ? "noche" : "noches")
+                · @Model.Personas @(Model.Personas == 1 ? "persona" : "personas")
+            </span>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        @foreach (var habitacion in Model.Habitaciones)
+        {
+            var total = habitacion.TipoHabitacion.TarifaNoche * Model.Noches;
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card h-100 border-0 shadow-sm tarjeta-disponible">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <small class="text-dorado text-uppercase">@habitacion.TipoHabitacion.Nombre</small>
+                                <h2 class="h4 mb-0">Habitación @habitacion.Numero</h2>
+                            </div>
+                            <span class="badge badge-rol">Piso @habitacion.Piso</span>
+                        </div>
+                        <p class="text-muted small mb-3">@habitacion.TipoHabitacion.Descripcion</p>
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span>Capacidad</span>
+                            <span>@habitacion.TipoHabitacion.Capacidad @(habitacion.TipoHabitacion.Capacidad == 1 ? "persona" : "personas")</span>
+                        </div>
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span>Tarifa por noche</span>
+                            <span>@FormatoHelper.Colones(habitacion.TipoHabitacion.TarifaNoche)</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center border-top pt-2 mt-2">
+                            <span class="fw-semibold">Total @Model.Noches @(Model.Noches == 1 ? "noche" : "noches")</span>
+                            <span class="precio-total">@FormatoHelper.Colones(total)</span>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 pt-0 pb-3 px-3">
+                        <a asp-action="Crear"
+                           asp-route-idHabitacion="@habitacion.IdHabitacion"
+                           asp-route-entrada="@Model.Entrada.ToString("yyyy-MM-dd")"
+                           asp-route-salida="@Model.Salida.ToString("yyyy-MM-dd")"
+                           asp-route-personas="@Model.Personas"
+                           class="btn btn-colibri w-100">Reservar</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

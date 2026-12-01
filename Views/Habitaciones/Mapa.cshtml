@@ -1,0 +1,90 @@
+﻿@using GestionHotelera.Helpers
+@model List<GestionHotelera.Models.Habitacion>
+@{
+    ViewData["Title"] = "Mapa de habitaciones";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <small class="text-dorado text-uppercase">Habitaciones</small>
+        <h1 class="h3 mb-0">Mapa de habitaciones</h1>
+    </div>
+    <div class="d-flex gap-2">
+        <div class="btn-group">
+            <a asp-action="Index" class="btn btn-vista">Lista</a>
+            <a asp-action="Mapa" class="btn btn-vista active">Mapa</a>
+        </div>
+        <a asp-action="Crear" class="btn btn-colibri">Nueva habitación</a>
+    </div>
+</div>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Mensaje"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+<div class="d-flex flex-wrap gap-3 mb-4">
+    @foreach (var estado in EstadosHabitacion.Todos)
+    {
+        var cantidad = Model.Count(h => h.Estado == estado);
+        <span class="d-flex align-items-center gap-2">
+            <span class="leyenda-color @EstadosHabitacion.ClaseCss(estado)"></span>
+            @estado (@cantidad)
+        </span>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="text-center text-muted py-5">No hay habitaciones activas registradas.</div>
+}
+
+@foreach (var piso in Model.GroupBy(h => h.Piso))
+{
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <h2 class="h5 mb-0">Piso @piso.Key</h2>
+                <small class="text-muted">@piso.Count() @(piso.Count() == 1 ? "habitación" : "habitaciones")</small>
+            </div>
+
+            <div class="d-flex flex-wrap gap-3">
+                @foreach (var habitacion in piso)
+                {
+                    <div class="habitacion-tile @EstadosHabitacion.ClaseCss(habitacion.Estado)">
+                        <a asp-action="Editar" asp-route-id="@habitacion.IdHabitacion" class="habitacion-enlace">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <span class="habitacion-numero">@habitacion.Numero</span>
+                                <small>@habitacion.TipoHabitacion.Capacidad pers.</small>
+                            </div>
+                            <div class="small">@habitacion.TipoHabitacion.Nombre</div>
+                            <div class="small fw-semibold mt-1">@habitacion.Estado</div>
+                            @if (!string.IsNullOrEmpty(habitacion.Observaciones))
+                            {
+                                <div class="habitacion-observacion">@habitacion.Observaciones</div>
+                            }
+                        </a>
+
+                        @if (habitacion.Estado == EstadosHabitacion.Limpieza || habitacion.Estado == EstadosHabitacion.Mantenimiento)
+                        {
+                            <form asp-action="MarcarDisponible" asp-route-id="@habitacion.IdHabitacion" method="post" class="mt-2"
+                                  onsubmit="return confirm('¿Marcar la habitación @habitacion.Numero como disponible?');">
+                                <button type="submit" class="btn btn-sm btn-light w-100">Marcar disponible</button>
+                            </form>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}

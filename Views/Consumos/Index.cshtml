@@ -1,0 +1,98 @@
+@using GestionHotelera.Helpers
+@model GestionHotelera.Models.ViewModels.ConsumosIndexViewModel
+@{
+    ViewData["Title"] = "Consumos";
+    var sel = Model.EstadiaSeleccionada;
+}
+<div class="mb-4">
+    <small class="text-dorado text-uppercase">Huéspedes</small>
+    <h1 class="h3 mb-0">Consumos por estadía</h1>
+</div>
+
+<form asp-action="Index" method="get" class="row g-2 mb-4">
+    <div class="col-md-9">
+        <select name="idEstadia" class="form-select" onchange="this.form.submit()">
+            <option value="">Seleccione una estadía abierta...</option>
+            @foreach (var e in Model.EstadiasAbiertas)
+            {
+                <option value="@e.IdEstadia" selected="@(sel?.IdEstadia == e.IdEstadia)">
+                    Habitación @e.Reserva.Habitacion.Numero · @e.Reserva.Huesped.Nombre @e.Reserva.Huesped.Apellidos · desde @e.FechaCheckIn.ToString("dd/MM/yyyy")
+                </option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3 d-grid">
+        <button type="submit" class="btn btn-colibri">Ver consumos</button>
+    </div>
+</form>
+
+@if (!Model.EstadiasAbiertas.Any())
+{
+    <div class="alert alert-info">No hay estadías abiertas. Haga primero un check-in desde Check-in / Check-out.</div>
+}
+
+@if (sel != null)
+{
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h5 mb-3">Agregar consumo a la habitación @sel.Reserva.Habitacion.Numero</h2>
+            <div id="mensajeConsumo" class="alert alert-danger d-none"></div>
+            <form id="formConsumo" class="row g-2 align-items-end">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="idEstadia" value="@sel.IdEstadia" />
+                <div class="col-md-7">
+                    <label class="form-label">Servicio</label>
+                    <select name="idServicio" class="form-select" required>
+                        <option value="">Seleccione...</option>
+                        @foreach (var s in Model.ServiciosActivos)
+                        {
+                            <option value="@s.IdServicio">@s.Categoria · @s.Nombre (@FormatoHelper.Colones(s.Precio))</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Cantidad</label>
+                    <input type="number" name="cantidad" value="1" min="1" max="100" class="form-control" required />
+                </div>
+                <div class="col-md-3 d-grid">
+                    <button type="submit" class="btn btn-colibri">Agregar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm" id="listaConsumos">
+        <partial name="_ListaConsumos" model="Model.Consumos" />
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $(function () {
+            var token = $('#formConsumo input[name="__RequestVerificationToken"]').val();
+
+            function mostrarError(xhr) {
+                $('#mensajeConsumo').text(xhr.responseText || 'Ocurrió un error.').removeClass('d-none');
+            }
+
+            $('#formConsumo').on('submit', function (e) {
+                e.preventDefault();
+                if (!this.checkValidity()) { this.reportValidity(); return; }
+                $.post('@Url.Action("Registrar")', $(this).serialize())
+                    .done(function (html) {
+                        $('#listaConsumos').html(html);
+                        $('#mensajeConsumo').addClass('d-none');
+                        $('#formConsumo')[0].reset();
+                    })
+                    .fail(mostrarError);
+            });
+
+            $('#listaConsumos').on('click', '.btn-eliminar-consumo', function () {
+                if (!confirm('¿Eliminar este consumo?')) return;
+                $.post('@Url.Action("Eliminar")', { id: $(this).data('id'), __RequestVerificationToken: token })
+                    .done(function (html) { $('#listaConsumos').html(html); })
+                    .fail(mostrarError);
+            });
+        });
+    </script>
+}

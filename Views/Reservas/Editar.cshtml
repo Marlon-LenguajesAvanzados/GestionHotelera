@@ -1,0 +1,52 @@
+﻿@model GestionHotelera.Models.Reserva
+@{
+    ViewData["Title"] = $"Modificar reserva #{Model.IdReserva:D5}";
+}
+<div class="mb-4">
+    <small class="text-dorado text-uppercase">Reservas</small>
+    <h1 class="h3 mb-0">Modificar reserva #@Model.IdReserva.ToString("D5")</h1>
+</div>
+
+<form asp-action="Editar" asp-route-id="@Model.IdReserva" method="post">
+    <input type="hidden" asp-for="IdReserva" />
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <partial name="_CamposReserva" model="Model" />
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm resumen-reserva borde-dorado">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Resumen</h2>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Noches</span>
+                        <span id="resumenNoches">—</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tarifa por noche</span>
+                        <span id="resumenTarifa">—</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-3">
+                        <span class="fw-semibold">Total hospedaje</span>
+                        <span id="resumenTotal" class="precio-total">—</span>
+                    </div>
+                    <p class="text-muted small mt-3 mb-0">Si cambia de habitación se aplica la tarifa actual del nuevo tipo. Si mantiene la habitación, se conserva la tarifa original.</p>
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-colibri">Guardar cambios</button>
+                        <a asp-action="Detalle" asp-route-id="@Model.IdReserva" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <partial name="_ScriptResumenReserva" />
+}

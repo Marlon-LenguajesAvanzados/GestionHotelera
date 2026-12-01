@@ -1,0 +1,23 @@
+@{
+    var accion = (string)ViewData["Accion"]!;
+    var desde = (DateTime)ViewData["Desde"]!;
+    var hasta = (DateTime)ViewData["Hasta"]!;
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+<form asp-action="@accion" method="get" class="row g-2 mb-4">
+    <div class="col-md-4">
+        <label class="form-label">Desde</label>
+        <input type="date" name="desde" value="@desde.ToString("yyyy-MM-dd")" class="form-control" required />
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Hasta</label>
+        <input type="date" name="hasta" value="@hasta.ToString("yyyy-MM-dd")" class="form-control" required />
+    </div>
+    <div class="col-md-4 d-flex align-items-end gap-2">
+        <button type="submit" class="btn btn-colibri flex-fill">Generar</button>
+        <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Imprimir</button>
+    </div>
+</form>

@@ -1,0 +1,42 @@
+@using GestionHotelera.Helpers
+@model List<GestionHotelera.Models.Consumo>
+<div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="tabla-colibri">
+            <tr>
+                <th>Fecha</th>
+                <th>Servicio</th>
+                <th class="text-center">Cantidad</th>
+                <th class="text-end">Precio</th>
+                <th class="text-end">Subtotal</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="6" class="text-center text-muted py-4">Esta estadía no tiene consumos.</td></tr>
+            }
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td>@c.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@c.Servicio.Nombre</td>
+                    <td class="text-center">@c.Cantidad</td>
+                    <td class="text-end">@FormatoHelper.Colones(c.PrecioUnitario)</td>
+                    <td class="text-end fw-semibold">@FormatoHelper.Colones(c.Subtotal)</td>
+                    <td class="text-end">
+                        <button type="button" class="btn btn-sm btn-outline-danger btn-eliminar-consumo" data-id="@c.IdConsumo">Eliminar</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="4" class="text-end">Total de consumos</th>
+                <th class="text-end text-dorado">@FormatoHelper.Colones(Model.Sum(c => c.Subtotal))</th>
+                <th></th>
+            </tr>
+        </tfoot>
+    </table>
+</div>

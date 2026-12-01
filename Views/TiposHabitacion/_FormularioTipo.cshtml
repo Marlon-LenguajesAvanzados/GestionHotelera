@@ -1,0 +1,32 @@
+﻿@model GestionHotelera.Models.TipoHabitacion
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Nombre" class="form-label"></label>
+        <input asp-for="Nombre" class="form-control" autocomplete="off" />
+        <span asp-validation-for="Nombre" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-3">
+        <label asp-for="Capacidad" class="form-label"></label>
+        <input asp-for="Capacidad" type="number" min="1" max="10" step="1" class="form-control" />
+        <span asp-validation-for="Capacidad" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-3">
+        <label asp-for="TarifaNoche" class="form-label"></label>
+        <div class="input-group">
+            <span class="input-group-text">₡</span>
+            <input asp-for="TarifaNoche" type="number" min="1000" step="1" class="form-control"
+                   value="@(Model.TarifaNoche > 0 ? Model.TarifaNoche.ToString("0", System.Globalization.CultureInfo.InvariantCulture) : "")" />
+        </div>
+        <span asp-validation-for="TarifaNoche" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Descripcion" class="form-label"></label>
+        <textarea asp-for="Descripcion" class="form-control" rows="2"></textarea>
+        <span asp-validation-for="Descripcion" class="text-danger small"></span>
+    </div>
+</div>

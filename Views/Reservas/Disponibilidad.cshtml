@@ -1,0 +1,76 @@
+﻿@{
+    ViewData["Title"] = "Disponibilidad";
+    var hoy = DateTime.Today;
+}
+<div class="mb-4">
+    <small class="text-dorado text-uppercase">Reservas</small>
+    <h1 class="h3 mb-0">Consultar disponibilidad</h1>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <form id="formDisponibilidad" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label for="entrada" class="form-label">Fecha de entrada</label>
+                <input type="date" id="entrada" name="entrada" class="form-control"
+                       value="@hoy.ToString("yyyy-MM-dd")" min="@hoy.ToString("yyyy-MM-dd")" required />
+            </div>
+            <div class="col-md-3">
+                <label for="salida" class="form-label">Fecha de salida</label>
+                <input type="date" id="salida" name="salida" class="form-control"
+                       value="@hoy.AddDays(1).ToString("yyyy-MM-dd")" min="@hoy.AddDays(1).ToString("yyyy-MM-dd")" required />
+            </div>
+            <div class="col-md-2">
+                <label for="personas" class="form-label">Personas</label>
+                <input type="number" id="personas" name="personas" class="form-control" value="1" min="1" max="10" required />
+            </div>
+            <div class="col-md-2">
+                <label for="idTipo" class="form-label">Tipo</label>
+                <select id="idTipo" name="idTipo" class="form-select" asp-items="@(ViewData["Tipos"] as SelectList)">
+                    <option value="">Todos</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-colibri w-100">Buscar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="resultados">
+    <div class="text-center text-muted py-4">Seleccione las fechas y presione Buscar.</div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            const $entrada = $('#entrada');
+            const $salida = $('#salida');
+
+            $entrada.on('change', function () {
+                if (!this.value) return;
+                const minimaSalida = new Date(this.value + 'T00:00:00');
+                minimaSalida.setDate(minimaSalida.getDate() + 1);
+                const texto = minimaSalida.toISOString().substring(0, 10);
+                $salida.attr('min', texto);
+                if (!$salida.val() || $salida.val() <= this.value) {
+                    $salida.val(texto);
+                }
+            });
+
+            $('#formDisponibilidad').on('submit', function (e) {
+                e.preventDefault();
+                const $resultados = $('#resultados');
+                $resultados.html('<div class="text-center text-muted py-4">Buscando habitaciones disponibles...</div>');
+
+                $.get('@Url.Action("BuscarDisponibles", "Reservas")', $(this).serialize())
+                    .done(function (html) {
+                        $resultados.html(html);
+                    })
+                    .fail(function () {
+                        $resultados.html('<div class="alert alert-danger">No se pudo consultar la disponibilidad. Intente de nuevo.</div>');
+                    });
+            });
+        });
+    </script>
+}

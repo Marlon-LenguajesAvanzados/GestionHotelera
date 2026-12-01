@@ -1,0 +1,34 @@
+@using GestionHotelera.Helpers
+@model GestionHotelera.Models.ViewModels.ReporteOcupacionViewModel
+@{
+    ViewData["Title"] = "Reporte de ocupación";
+}
+<div class="mb-4">
+    <small class="text-dorado text-uppercase">Reportes</small>
+    <h1 class="h3 mb-0">Reporte de ocupación</h1>
+</div>
+@{ ViewData["Accion"] = "Ocupacion"; ViewData["Desde"] = Model.Desde; ViewData["Hasta"] = Model.Hasta; }
+<partial name="_Filtro" />
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><small class="text-muted">Ocupación</small><div class="h3 mb-0 text-dorado">@Model.PorcentajeOcupacion %</div></div></div></div>
+    <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><small class="text-muted">Noches ocupadas</small><div class="h3 mb-0">@Model.NochesOcupadas</div></div></div></div>
+    <div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><small class="text-muted">Noches disponibles (@Model.TotalHabitaciones hab.)</small><div class="h3 mb-0">@Model.NochesDisponibles</div></div></div></div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <table class="table align-middle mb-0">
+        <thead class="tabla-colibri"><tr><th>Tipo de habitación</th><th class="text-center">Reservas</th><th class="text-center">Noches</th><th class="text-end">Hospedaje</th></tr></thead>
+        <tbody>
+            @if (!Model.PorTipo.Any())
+            {
+                <tr><td colspan="4" class="text-center text-muted py-4">Sin reservas en el rango.</td></tr>
+            }
+            @foreach (var f in Model.PorTipo)
+            {
+                <tr><td>@f.Tipo</td><td class="text-center">@f.Reservas</td><td class="text-center">@f.Noches</td><td class="text-end">@FormatoHelper.Colones(f.Hospedaje)</td></tr>
+            }
+        </tbody>
+        <tfoot><tr><th>Total</th><th class="text-center">@Model.PorTipo.Sum(f => f.Reservas)</th><th class="text-center">@Model.NochesOcupadas</th><th class="text-end text-dorado">@FormatoHelper.Colones(Model.PorTipo.Sum(f => f.Hospedaje))</th></tr></tfoot>
+    </table>
+</div>
